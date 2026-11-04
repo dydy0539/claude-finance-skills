@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Title: "BDC · <TICKER>" -->
+<title>BDC · {{TICKER}}</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --surface: #ffffff; --ink: #1c1d1f; --muted: #5f6368; --line: #e3e1da;
+    --accent: #1f4e79; --accent-soft: #e8eff6;
+    --green: #1e7b4f; --green-soft: #e3f3ea; --yellow: #9a6b00; --yellow-soft: #fbf1d9;
+    --red: #b3261e; --red-soft: #fbe5e3; --grey-soft: #eeedea;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141517; --surface: #1c1e21; --ink: #e8e6e1; --muted: #9aa0a6; --line: #2e3135;
+      --accent: #8ab4e8; --accent-soft: #1f2a37;
+      --green: #6fcf97; --green-soft: #17291f; --yellow: #f2c14e; --yellow-soft: #2d2615;
+      --red: #f28b82; --red-soft: #33191a; --grey-soft: #26282b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141517; --surface: #1c1e21; --ink: #e8e6e1; --muted: #9aa0a6; --line: #2e3135;
+    --accent: #8ab4e8; --accent-soft: #1f2a37;
+    --green: #6fcf97; --green-soft: #17291f; --yellow: #f2c14e; --yellow-soft: #2d2615;
+    --red: #f28b82; --red-soft: #33191a; --grey-soft: #26282b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 64px; }
+  header.top { padding: 28px 0 16px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 28px; line-height: 1.2; margin: 4px 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 12px; padding-top: 8px; }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .chip b { font-family: var(--mono); font-weight: 600; }
+  .chip.neg b { color: var(--red); }
+  .chip.class { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+    display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+  nav.toc a { white-space: nowrap; color: var(--muted); text-decoration: none; font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+  nav.toc a:hover { background: var(--grey-soft); color: var(--ink); }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 20px; scroll-margin-top: 56px; }
+  .bottom-line { border-left: 4px solid var(--accent); }
+  .bottom-line p { margin: 0 0 10px; }
+  .table-scroll { overflow-x: auto; margin: 8px 0 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  tr.subject td { font-weight: 600; background: var(--accent-soft); }
+  .neg { color: var(--red); } .pos { color: var(--green); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.g { background: var(--green-soft); color: var(--green); }
+  .pill.y { background: var(--yellow-soft); color: var(--yellow); }
+  .pill.r { background: var(--red-soft); color: var(--red); }
+  .pill.n { background: var(--grey-soft); color: var(--muted); }
+  .timeline { list-style: none; margin: 8px 0 0; padding: 0; }
+  .timeline li { display: grid; grid-template-columns: 96px 72px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .timeline .date { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .timeline .move { font-family: var(--mono); font-weight: 600; color: var(--red); }
+  .bear { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 12px 0; }
+  .bear h3 { margin: 0 0 6px; }
+  .bear .rank { font-family: var(--mono); color: var(--muted); margin-right: 6px; }
+  .bear dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 8px 0 0; font-size: 14px; }
+  .bear dt { color: var(--muted); font-weight: 600; }
+  .bear dd { margin: 0; }
+  .callout { background: var(--grey-soft); border-radius: 8px; padding: 12px 14px; margin: 12px 0; font-size: 14px; }
+  .formula { font-family: var(--mono); font-size: 13px; }
+  .setup { background: var(--accent-soft); border-radius: 8px; padding: 14px 16px; margin-top: 16px; }
+  .src { font-size: 11px; color: var(--muted); }
+  /* Valuation band bars: one per metric. left % = (value − 5y low) ÷ (5y high − 5y low) × 100, clamped 0–100. */
+  .bands { display: grid; gap: 14px; margin: 12px 0 4px; }
+  .band-row { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
+  .band-label { font-size: 13px; font-weight: 600; }
+  .band-label span { display: block; font-family: var(--mono); font-weight: 400; color: var(--muted); font-size: 12px; }
+  .band { position: relative; height: 8px; background: var(--grey-soft); border-radius: 4px; margin: 6px 0 18px; }
+  .band .rng { position: absolute; top: 0; height: 8px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 4px; }
+  .band .med { position: absolute; top: -4px; width: 2px; height: 16px; background: var(--muted); transform: translateX(-50%); }
+  .band .peak { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); transform: translateX(-50%); }
+  .band .now { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); transform: translateX(-50%); }
+  .band .lo, .band .hi { position: absolute; top: 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .band .lo { left: 0; } .band .hi { right: 0; }
+  .legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 14px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  ol.sources { font-size: 13px; padding-left: 20px; }
+  ol.sources li { margin-bottom: 4px; word-break: break-word; }
+  a { color: var(--accent); }
+  @media (max-width: 600px) {
+    h1 { font-size: 23px; }
+    section { padding: 16px; }
+    .timeline li { grid-template-columns: 1fr; gap: 2px; }
+    .bear dl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. HEADER -->
+<header class="top">
+  <div class="eyebrow">Beaten-Down Check · {{EXCHANGE}}</div>
+  <h1>{{COMPANY NAME}} ({{TICKER}})</h1>
+  <div class="meta">Price {{PRICE}} {{CCY}} as of {{AS-OF DATE}} · Window: {{e.g., 52-week high on DATE → today}} · Report date {{YYYY-MM-DD}}</div>
+  <div class="chips">
+    <span class="chip neg">From 52w high <b>{{−xx%}}</b></span>
+    <span class="chip neg">YTD <b>{{−xx%}}</b></span>
+    <span class="chip">vs sector <b>{{−xx pp}}</b></span>
+    <span class="chip">vs peer median <b>{{−xx pp}}</b></span>
+    <span class="chip">Fwd P/E <b>{{xx.x×}}</b> · {{e.g., bottom of 5y band}}</span>
+    <!-- One of: Sector-driven / Mixed / Company-specific -->
+    <span class="chip class">{{CLASSIFICATION}}</span>
+    <!-- Execution verdict: broken / slipping / intact -->
+    <span class="chip class">Execution: {{VERDICT}}</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#bottom-line">Bottom line</a>
+  <a href="#valuation">Valuation</a>
+  <a href="#anatomy">Drawdown</a>
+  <a href="#attribution">Sector vs company</a>
+  <a href="#execution">Execution</a>
+  <a href="#bear">Bear view</a>
+  <a href="#priced-in">Priced in</a>
+  <a href="#open">Open questions</a>
+  <a href="#sources">Sources</a>
+</nav>
+
+<!-- 2. BOTTOM LINE: 5–7 sentences. Valuation position, classification, execution verdict, consensus bear thesis in one sentence, what's priced in, the setup. -->
+<section id="bottom-line" class="bottom-line">
+  <h2>Bottom line</h2>
+  <p>{{...}}</p>
+</section>
+
+<!-- 3. VALUATION SNAPSHOT: P/B, P/E (TTM), Fwd P/E, P/S. Mark N/M with reason. Add a 5th row if the market prices this name on another metric. -->
+<section id="valuation">
+  <h2>Valuation snapshot</h2>
+  <p>{{One or two sentences: where it sits in its own band and vs. sector; which metric the market prices this name on.}}</p>
+
+  <h3>Versus its own history <span class="src">({{5y / 10y}} band)</span></h3>
+  <div class="bands">
+    <!-- Repeat per metric. Positions are % along low→high. If now < 5y low, set left:0% and say "below 5y low" in the label. -->
+    <div class="band-row">
+      <div class="band-label">Fwd P/E<span>{{xx.x×}} now</span></div>
+      <div class="band">
+        <i class="med" style="left: {{50}}%"></i>
+        <i class="peak" style="left: {{80}}%"></i>
+        <i class="now" style="left: {{10}}%"></i>
+        <span class="lo">{{low×}}</span><span class="hi">{{high×}}</span>
+      </div>
+    </div>
+  </div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>Now</span><span><i style="border:2px solid var(--muted)"></i>Last year-end</span><span><i style="background:var(--muted);border-radius:0;width:2px"></i>5y median</span></div>
+
+  <div class="table-scroll"><table>
+    <thead><tr><th>Metric</th><th class="num">Now</th><th class="num">Last year-end ({{FY}})</th><th class="num">5y low</th><th class="num">5y median</th><th class="num">5y high</th><th>Position</th></tr></thead>
+    <tbody>
+      <tr><td>P/B</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td>{{e.g., below 5y low}}</td></tr>
+      <tr><td>P/E (TTM, {{adj/GAAP}})</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td>{{}}</td></tr>
+      <tr><td>Fwd P/E ({{NTM/FY}})</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td>{{}}</td></tr>
+      <tr><td>P/S (TTM)</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td>{{}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Versus its sector</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Metric</th><th class="num">{{TICKER}}</th><th class="num">Sector ({{index or peer median}})</th><th class="num">Prem/disc now</th><th class="num">5y avg prem/disc</th></tr></thead>
+    <tbody>
+      <tr><td>P/B</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>P/E (TTM)</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>Fwd P/E</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>P/S</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+    </tbody>
+  </table></div>
+  <div class="src">Valuation data: {{sources}}, as of {{date}}. Peer basket: {{names}}.</div>
+</section>
+
+<!-- 4. DRAWDOWN ANATOMY -->
+<section id="anatomy">
+  <h2>Drawdown anatomy</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Name</th><th>Why in basket</th><th class="num">1M</th><th class="num">3M</th><th class="num">6M</th><th class="num">YTD</th><th class="num">From peak</th></tr></thead>
+    <tbody>
+      <tr class="subject"><td>{{TICKER}}</td><td>Subject</td><td class="num neg">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>{{Home index}}</td><td>Market</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>{{Sector index/ETF}}</td><td>Sector</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>{{Peer}}</td><td>{{one-line reason}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+    </tbody>
+  </table></div>
+  <div class="src">Prices: {{source}}, as of {{date}}. Local-currency returns.</div>
+
+  <h3>Step-down events</h3>
+  <ul class="timeline">
+    <li><span class="date">{{YYYY-MM-DD}}</span><span class="move">{{−xx%}}</span><span>{{Trigger and what changed. Peers that day: …}}</span></li>
+  </ul>
+</section>
+
+<!-- 5. SECTOR VS COMPANY -->
+<section id="attribution">
+  <h2>Sector vs. company</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Component</th><th>Basis</th><th class="num">Contribution</th></tr></thead>
+    <tbody>
+      <tr><td>Market</td><td>{{home index}}</td><td class="num">{{}}</td></tr>
+      <tr><td>Sector / peers</td><td>{{sector index or peer median}} − market</td><td class="num">{{}}</td></tr>
+      <tr><td>Company-specific</td><td>stock − sector/peers</td><td class="num">{{}}</td></tr>
+      <tr class="subject"><td>Total</td><td>{{TICKER}}</td><td class="num">{{}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Estimate cuts vs. de-rating</h3>
+  <!-- If consensus data unavailable, say so and reason qualitatively. -->
+  <div class="table-scroll"><table>
+    <thead><tr><th></th><th class="num">At peak ({{date}})</th><th class="num">Now</th><th class="num">Change</th></tr></thead>
+    <tbody>
+      <tr><td>Consensus NTM {{EPS/EBITDA/Sales}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>Forward multiple</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="formula">Price change ≈ (1 + Δestimate) × (1 + Δmultiple) − 1 = {{…}}</p>
+
+  <h3>Classification: {{Sector-driven / Mixed / Company-specific}}</h3>
+  <p>{{Rationale: arithmetic + timing of step-downs + any style/factor driver.}}</p>
+</section>
+
+<!-- 6. EXECUTION CHECK -->
+<section id="execution">
+  <h2>Execution check</h2>
+  <h3>Quarterly trend <span class="src">(primary documents)</span></h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Metric</th><th class="num">{{Q}}</th><th class="num">{{Q}}</th><th class="num">{{Q}}</th><th class="num">{{Q}}</th><th class="num">{{Q latest}}</th></tr></thead>
+    <tbody>
+      <tr><td>Revenue YoY</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>Gross margin</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>Adj. operating margin</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+      <tr><td>{{Key KPI}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="formula">IOMA (latest quarter) = ΔAdj OI ÷ ΔRevenue YoY = {{…}}</p>
+
+  <h3>Guidance history</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Date</th><th>Period guided</th><th>Guide</th><th>vs prior guide</th><th>vs consensus</th></tr></thead>
+    <tbody>
+      <tr><td>{{}}</td><td>{{}}</td><td>{{}}</td><td><span class="pill r">Cut</span></td><td>{{}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Versus peers (latest quarter)</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Company</th><th class="num">Rev YoY</th><th class="num">GM</th><th class="num">OM</th><th>Guide direction</th></tr></thead>
+    <tbody>
+      <tr class="subject"><td>{{TICKER}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td class="num">{{}}</td><td>{{}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Scorecard</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Dimension</th><th>Signal</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Growth</td><td><span class="pill y">Yellow</span></td><td>{{}}</td></tr>
+      <tr><td>Margins</td><td><span class="pill g">Green</span></td><td>{{}}</td></tr>
+      <tr><td>Guidance credibility</td><td><span class="pill r">Red</span></td><td>{{}}</td></tr>
+      <tr><td>Balance sheet</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Competitive position</td><td>{{}}</td><td>{{}}</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>Execution verdict: {{broken / slipping / intact}}.</b> {{one line}}</div>
+</section>
+
+<!-- 7. CONSENSUS BEAR VIEW: 3–5 arguments ranked by market weight. Keep consensus separate from own assessment. -->
+<section id="bear">
+  <h2>Consensus bear view</h2>
+  <p>{{One-paragraph statement of the consensus bear thesis, in the market's own terms.}}</p>
+
+  <div class="bear">
+    <h3><span class="rank">#1</span>{{Argument title}}</h3>
+    <p>{{The argument at full strength.}}</p>
+    <dl>
+      <dt>Evidence for</dt><dd>{{}}</dd>
+      <dt>Evidence against</dt><dd>{{}}</dd>
+      <dt>Testable when</dt><dd>{{date/event}}</dd>
+    </dl>
+  </div>
+
+  <h3>Analyst actions during the drawdown</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Date</th><th>Firm</th><th>Action</th><th>Stated reason</th></tr></thead>
+    <tbody><tr><td>{{}}</td><td>{{}}</td><td>{{}}</td><td>{{}}</td></tr></tbody>
+  </table></div>
+
+  <h3>Positioning</h3>
+  <p>{{Short interest / local equivalent: level, trend, as-of date, source. Named short holders where disclosed.}}</p>
+</section>
+
+<!-- 8. WHAT'S PRICED IN: no buy/sell call -->
+<section id="priced-in">
+  <h2>What's priced in</h2>
+  <!-- Build on the valuation snapshot; don't repeat its tables. -->
+  <h3>Implied expectations</h3>
+  <p>{{What the price implies, with arithmetic shown. Does it already reflect the bear case?}}</p>
+
+  <h3>What would break the bear case</h3>
+  <ol><li>{{specific, observable signpost}}</li></ol>
+
+  <h3>Catalyst calendar</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Date</th><th>Event</th><th>What to watch</th></tr></thead>
+    <tbody><tr><td>{{}}</td><td>{{}}</td><td>{{}}</td></tr></tbody>
+  </table></div>
+
+  <h3>Value trap vs. overshoot</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Signal</th><th>Type</th><th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Estimates still being cut</td><td>Trap</td><td><span class="pill r">Present</span></td><td>{{}}</td></tr>
+      <tr><td>Structural, not cyclical problem</td><td>Trap</td><td><span class="pill n">Unclear</span></td><td>{{}}</td></tr>
+      <tr><td>Guidance credibility broken</td><td>Trap</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Balance sheet needs capital</td><td>Trap</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Share loss to named peers</td><td>Trap</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Management churn</td><td>Trap</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Estimates stable while price fell</td><td>Overshoot</td><td><span class="pill g">Present</span></td><td>{{}}</td></tr>
+      <tr><td>Multiple at/below historical trough</td><td>Overshoot</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Sector selloff dragging a stronger operator</td><td>Overshoot</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Capitulation signs</td><td>Overshoot</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Insider buying / buybacks</td><td>Overshoot</td><td>{{}}</td><td>{{}}</td></tr>
+      <tr><td>Bad news no longer moves the stock</td><td>Overshoot</td><td>{{}}</td><td>{{}}</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="setup"><b>The setup.</b> {{3–4 sentences: leans trap / overshoot / too early to tell, and the one or two things that would settle it. Not a recommendation.}}</div>
+</section>
+
+<!-- 9. OPEN QUESTIONS -->
+<section id="open">
+  <h2>Open questions</h2>
+  <ul><li>{{What couldn't be verified; what to check next; suggested next skill (earnings-analysis / stock-valuation-calc / deep-research).}}</li></ul>
+</section>
+
+<!-- 10. SOURCES: primary first, then secondary, each dated -->
+<section id="sources">
+  <h2>Sources</h2>
+  <h3>Primary</h3>
+  <ol class="sources"><li>{{Company, document, date — link}}</li></ol>
+  <h3>Secondary</h3>
+  <ol class="sources"><li>{{Outlet, title, date — link}}</li></ol>
+</section>
+
+</div>
+</body>
+</html>

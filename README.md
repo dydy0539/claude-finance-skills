@@ -1,6 +1,6 @@
 # Claude Skills — Equity Research
 
-Custom Claude Code / Cowork skills for US telecom equity research, plus a reusable PDF formatter that any future sector skill can build on.
+Backup of Yi's custom Claude skills for equity research (earnings analysis, valuation, diagnostics, telecom), plus a reusable PDF formatter. Each folder is one skill, copied from the installed version whenever it is created or updated.
 
 ## Contents
 
@@ -10,6 +10,13 @@ Custom Claude Code / Cowork skills for US telecom equity research, plus a reusab
 | `telecom-provider-analysis/` | Single-company operational snapshot for the US Big 5 (T, VZ, TMUS, CMCSA, CHTR). Step 6 saves a PDF via `analysis-snapshot-pdf`. |
 | `industry-competitive-positions/` | Cross-provider comparison + industry view. Step 5 saves a PDF via `analysis-snapshot-pdf`. |
 | `earnings-analysis/` | Quarterly earnings analysis: document acquisition and integrity check, scorecard, operating trend charts (`scripts/trend_charts.py`), IOMA and ROIC, guidance, balance sheet and cash flow, per-company modules under `modules/`, condensed source appendix. History in `CHANGELOG.md`. |
+| `stock-valuation-calc/` | SVC: fair value from Yi's own methodology per company (SOTP or single-metric modules under `modules/`, shared mechanics under `methods/`); HTML report with assumption ledger and sensitivity grid. |
+| `beaten-down-check/` | BDC: why a stock sold off hard. Valuation vs its own history and sector, sector vs company attribution, execution check, bear case, what's priced in. |
+| `claim-check/` | Tests management's explanation of results against macro data, peers, substitutes, suppliers and customers. |
+| `quick-glance/` | CQC: first-pass investment check on a company before deciding on a deeper dive. |
+| `tech-decode/` | Quick technical-investment explainer for a company's AI / semiconductor product or technology. |
+| `condense-transcript/` | Condenses a call transcript into a self-contained HTML document: every number and named entity kept, fluff removed. |
+| `semianalysis-study-guide/` | Turns a long SemiAnalysis PDF into a layered, collapsible HTML study guide. |
 
 The pattern is intentionally factored: domain skills decide *what to say* and *where the file lives*; the PDF skill owns *how it's typeset*. Adding a new sector (banks, retail, energy, etc.) just means writing a new domain skill that emits the same block schema — no formatting code is duplicated.
 

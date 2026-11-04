@@ -126,36 +126,6 @@ Append a clearly labeled **"Company-Specific Update"** section that covers idios
 
 Three bullets that map this quarter's results to the company's stated three-part thesis (the company module specifies what the three thesis pillars are for each provider). Each bullet says: thesis pillar → progress this quarter → directional read.
 
-### Step 6 — Save the Snapshot as a PDF
-
-After producing the chat output, save a PDF copy via the **`analysis-snapshot-pdf`** skill so the analysis is durable across sessions. **Mandatory by default** — only skip if the user explicitly says "chat only" or "don't save."
-
-`analysis-snapshot-pdf` owns all formatting concerns (typography, layout, fonts, page setup). This step only specifies the telecom-specific bits: where the file goes, what it's named, and how to map the snapshot content into that skill's block schema.
-
-**File location:**
-- Prefer the company-specific subfolder inside the user's workspace folder (e.g., `…/VZ/`, `…/Charter/`, `…/CMCSA/`, `…/T/`, `…/TMUS/`). Match the existing folder name used for the source documents.
-- If no such subfolder exists, save into the workspace root and tell the user where it landed.
-- Do not silently overwrite an existing file for the same period — append a version suffix (e.g., `… Snapshot v2.pdf`) or ask the user.
-
-**Filename convention:** `<TICKER> Q<X> <YYYY> Snapshot.pdf` — e.g., `VZ Q1 2026 Snapshot.pdf`, `CHTR Q4 2025 Snapshot.pdf`.
-
-**Content payload (mapping to the `analysis-snapshot-pdf` schema):**
-
-- `title`: `<Company Name> (<Ticker>) — Q<X> <YYYY> Operational Snapshot`
-- `subtitle`: `Reported <date> · Quarter ended <date>`
-- `metadata`: three rows — Period reported / Reporting basis / Strategic posture (one-line)
-- `blocks`:
-    1. `card` block titled "Snapshot Card", with groups taken from the universal-module card mapping (wireless-led: WIRELESS / MOBILE, BROADBAND / FIXED, FINANCIAL — or the cable-led equivalents)
-    2. `sections` block titled "Detail" with `label_style: heading`, items keyed `W1.` … `W10.` (wireless-led) or `C1.` … `C8.` (cable-led), bodies as paragraphs
-    3. `sections` block titled "Company-Specific Update" with `label_style: inline`, items being the idiosyncratic-module bullets
-    4. `numbered` block titled "Where They Stand" with the three thesis pillars
-- `footer_id`: `<Ticker> Q<X> <YYYY> Operational Snapshot`
-- `sources`: list of input filenames actually used (press release, transcript, supplements, etc.)
-
-Construct the dict, write to a temp JSON file, and run `analysis-snapshot-pdf`'s renderer against it (or import the renderer directly). Then surface a `computer://` link to the saved PDF in the reply.
-
-Remember: in any string body, escape literal `&` `<` `>` as `&amp;` `&lt;` `&gt;`, but keep `<b>` / `<i>` / `<sub>` / `<super>` tags as XHTML for inline emphasis.
-
 ---
 
 ## Output Format Rules
@@ -166,7 +136,6 @@ Remember: in any string body, escape literal `&` `<` `>` as `&amp;` `&lt;` `&gt;
 - Always state the period covered
 - If a metric is undisclosed, write "not disclosed" — do not estimate from indirect data unless explicitly requested
 - For non-USD reporting (e.g., AT&T Mexico in pesos), state currency and any FX caveat
-- Always finish by saving the snapshot as a PDF per Step 6 (unless the user opts out) and surface the file link
 
 ---
 
