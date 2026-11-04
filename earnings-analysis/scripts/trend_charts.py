@@ -96,7 +96,7 @@ class Fmt:
     def plain(self, v):
         if v is None:
             return 'n/a'
-        d = 0 if abs(v) >= 100 else (1 if abs(v) >= 10 else 2)
+        d = 0 if abs(v) >= 1000 else (1 if abs(v) >= 10 else 2)
         t = f'{abs(v):,.{d}f}'
         return ('−' + t) if v < 0 else t
 
@@ -271,7 +271,8 @@ def chart_svg(idx, item, data, fmt, rev_item):
                 out.append(f'<text x="{cx:.1f}" y="{y(0) - 4:.1f}" text-anchor="middle" class="tc-na">n/a</text>')
             else:
                 guide = c['kind'] == 'guide'
-                same = (rep is None) or (abs(rep - rc) < 1e-9)
+                # an item too small to change the printed figure is not drawn (it stays in the notes and data table)
+                same = (rep is None) or (abs(rep - rc) < 1e-9) or fmt.money(rep) == fmt.money(rc)
                 if same:
                     segs = [(0, rc, 'solid')]
                 elif (rep >= 0) == (rc >= 0):
@@ -433,7 +434,10 @@ def render(data):
         if fy:
             fl = data.get('fy') or {}
             fm = mid_of(fy)
-            s = f"{fl.get('guide_label', 'FY')} guide: {fmt.money(fy.get('low'))}–{fmt.money(fy.get('high'))} (midpoint {fmt.money(fm)})"
+            if fy.get('low') is not None and fy.get('high') is not None and fy['low'] != fy['high']:
+                s = f"{fl.get('guide_label', 'FY')} guide: {fmt.money(fy['low'])}–{fmt.money(fy['high'])} (midpoint {fmt.money(fm)})"
+            else:
+                s = f"{fl.get('guide_label', 'FY')} guide: {fmt.money(fm)}"
             if fy.get('prior_guide_mid') is not None:
                 ch = fm - fy['prior_guide_mid']
                 s += f"; prior quarter's midpoint {fmt.money(fy['prior_guide_mid'])} ({'+' if ch >= 0 else '−'}{fmt.money(abs(ch))})"
