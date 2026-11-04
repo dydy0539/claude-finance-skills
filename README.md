@@ -9,6 +9,7 @@ Custom Claude Code / Cowork skills for US telecom equity research, plus a reusab
 | `analysis-snapshot-pdf/` | Reusable PDF formatter — block-based renderer (card / sections / numbered / table). Owns all typography. Other analysis skills invoke this one to save their output as a polished PDF. |
 | `telecom-provider-analysis/` | Single-company operational snapshot for the US Big 5 (T, VZ, TMUS, CMCSA, CHTR). Step 6 saves a PDF via `analysis-snapshot-pdf`. |
 | `industry-competitive-positions/` | Cross-provider comparison + industry view. Step 5 saves a PDF via `analysis-snapshot-pdf`. |
+| `earnings-analysis/` | Quarterly earnings analysis: document acquisition and integrity check, scorecard, operating trend charts (`scripts/trend_charts.py`), IOMA and ROIC, guidance, balance sheet and cash flow, per-company modules under `modules/`, condensed source appendix. History in `CHANGELOG.md`. |
 
 The pattern is intentionally factored: domain skills decide *what to say* and *where the file lives*; the PDF skill owns *how it's typeset*. Adding a new sector (banks, retail, energy, etc.) just means writing a new domain skill that emits the same block schema — no formatting code is duplicated.
 

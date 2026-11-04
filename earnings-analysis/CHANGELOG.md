@@ -1,15 +1,916 @@
 # Earnings Analysis Skill — Update Changelog
 
+Most recent updates first.
+
+## 2026-11-04 (latest) — Core Step 2b: Operating Trend Charts (directly after the scorecard)
+
+Per Yi: show trend charts so the operating trend is easier to gauge. One chart per item: revenue, gross profit, each cost line (S&M, G&A, R&D, etc.), operating income, and bookings where the company reports it. Each chart runs from the prior-year quarter to the current quarter, plus the guided quarter when management guides the item; without guidance it stops at the current quarter. Placed after the scorecard, per Yi.
+
+- **New Step 2b.** Five actual quarters (Q-4 to Q0) plus a guided next-quarter column (midpoint + range whisker). Items with FY guidance get a full-year panel: prior FY actual, FY guide, and the prior quarter's FY guide midpoint as a marker. Item order: revenue → bookings-type flow metric (up to two; RPO/backlog excluded) → gross profit (derived from cost of revenue when not reported) → each recurring opex line in income-statement order → total opex (only when guided) → operating income on the guided basis, plus GAAP OI when that basis is non-GAAP → adjusted EBITDA (only when guided or headlined instead of OI). Each chart has a row underneath: YoY growth for revenue and bookings, margin for profit lines, % of revenue for cost lines. Modules may append items.
+- **Rules.** One basis per chart, matching the guidance plotted on it. Derived guides are labelled: growth % or margin % guides converted to levels; the last quarter implied by FY guide − YTD when only one quarter remains; implied OI from revenue and cost guides. Long-term targets and qualitative guides are noted, not plotted. One-time items follow 3c-2 and are drawn as a hatched band, with the column showing the recurring value and the reported figure printed above it.
+- **Data.** Primary documents only. Rolling `<PREFIX>_<PERIOD>_Trend_Data.json` saved next to the report, each period with its source document. Next quarter starts from it, then checks for recasts against the new release's prior-year column. Gaps are filled from multi-quarter history in the current materials, then earlier releases (new Step 0a item 7: acquire the in-between quarters' releases; never blocks). Q4 derived as FY − 9M when not reported; unsourceable quarters shown as "n/a", never estimated.
+- **Renderer:** new `scripts/trend_charts.py`. JSON in; inline-SVG fragment out (scoped CSS, no scripts or external assets) inside a pandoc raw-HTML fence, so the report stays a single self-contained file and the shared build kit's checks pass unchanged. Native hover tooltips. A collapsible data table (as reported, one-time items listed under their line). Cards with an FY panel span two grid columns at laptop width. Tested on META Q3 2026: derived gross profit, Q2/Q3 legal and severance charges hatched, implied Q4 expenses and OI, and the FY26 expense guide vs the prior $165–169B; passed `build.py` VERIFY OK at 1512px and phone width.
+- **Touch-ups elsewhere:** 3a's acceleration bullet now covers drivers only (the trajectory is read in 2b). Output Format order, the How-to-produce step, single-home exceptions (2b may repeat figures; its trajectory bullets are the only read it owns), the Step 0 report, Notes and the frontmatter description were all updated.
+
+## 2026-11-03 (later) — AEHR module: consumables, concentration and capacity trackers (AE4a, AE4b, AE5a–b) + first-run anchors
+
+Per Yi, after the first AEHR run (Q1 FY27): consumables vs equipment sales, customer diversification / concentration, and whether capacity is enough to satisfy orders must be tracked every print. All three were only partly in the module (reads, no running tables), so they are now standing trackers with seeded history.
+
+- **AE4a consumables vs equipment tracker** (renders in core 3d): quarterly contactor $ and % vs systems + services (derived), with FY rows, the FY expectation, the implied rest-of-year and management's long-run model. The source is the CFO's call figure, checked against the 10-Q / 10-K "Contactors" category. **Verified this run:** the two are the same line — WaferPaks plus BIMs / BIBs; FY25 30.8 = 30.8, FY26 14.8 vs 14.9 — which resolves the old RE-VERIFY. Seeded Q1 FY25 – Q1 FY27 (Q1 FY27 $13.5M / 41%; FY27 expectation ~35%). Reads cover the % vs systems-$ trap (FY25 highs were a systems drought), a durability test, re-buy mechanics and a pull-through check against AE3 orders.
+- **AE4b concentration & diversification tracker** (renders in core 3d): 10% customers, top-five share, end-market and SiC share, geography, ledger S4+ / S5+ counts, management's breadth claim, largest order ÷ quarter bookings. Dropped metrics are logged in 3h. Reads: diversification requires S4+ up AND top-five down; re-concentration is expected in ramp years, with a >≈50% single-customer flag.
+- **AE5a capacity tracker + AE5b capacity-vs-orders test:** management statements by print, classified as footprint / contract-manufacturer / operational (a new Definitions row). The test covers backlog ÷ revenue, the needed run-rate, Sonoma rate vs CM capacity, Fremont WLBI limits, a stress case for a high-volume AI order and strain indicators, with a **SUFFICIENT / TIGHT / CONSTRAINED** verdict. Nov-26: SUFFICIENT.
+- **AE10** gains pillars 6 (consumables annuity) and 7 (capacity vs orders) and synthesis questions 3–4. The ownership map and module intro list Yi's priorities 5–7.
+- **First-run updates** (Q1 FY27, Nov 3, 2026):
+  - Reference Anchors: [Call] items from the Q1 FY26 – Q1 FY27 transcripts; between-print order releases (Aug 4 SP1, Aug 12 AI-W1 $22M, Oct 7 Device 2 ≈$6M); insider Form 4 sales ≈$19.0M (Jul 15 – Nov 2); stock and consensus [3P]; the third-party hyperscaler shortlist logged [3P] only.
+  - AE2 ledger restated, with SC3, SM1, GN2/GN3, the AI-W2 second device and AI-P1 Device 3 pool added. Fade log restated: AI-W3/W4, AI-P2, AI-P3 and OS1 FADED.
+  - AE3 order rows; AE6 commitments 9–15, re-framing log and credibility (met 7 · missed 0 · slipped 3); AE7 verdicts seeded (SiC PARTLY; WLBI shift PARTLY; ASIC and SiPh SUPPORTED; memory UNVERIFIED).
+  - AE9 now sweeps Form 4s every run. Document-set row notes the EDGAR shell fetch and the MarketScreener in-page fetch.
+- SKILL.md routing row updated.
+
+## 2026-11-03 — New company module: Aehr Test Systems (`modules/aehr.md`, AE1–AE10 + Appendix)
+
+Built around Yi's four stated priorities: **progress with potential customers, backlog and revenue, new-customer orders, and wins.** The P&L, balance sheet, cash flow and share count stay in the core sections. Organizing rules: orders lead revenue but backlog is cancellable, so every print gets a roll-forward test. Customers are mostly unnamed, so they are tracked by stable descriptor codes and advance only on documented evidence. Wins are credited by tier, and only purchase orders count.
+
+- **AE1 order book (centerpiece 1):** bookings / book-to-bill / backlog / effective-backlog table with a rolling four-quarter row. Roll-forward residual test (it has tied every quarter so far; the June 2026 transition month makes Q1 FY27 untestable until the June 26 backlog is disclosed). Conversion and coverage reads, a guide-coverage test (backlog is an upper bound because it spans 12 months), bookings quality (largest-order share; consumables as the repeat annuity) and leading indicators (inventory ÷ backlog, deposits, AR days).
+- **AE2 customer pipeline (centerpiece 2):** seven-stage ladder, S0 Engaged → S6 Multi-device / multi-site. Forecasts and awards cannot move a prospect past S3. A three-print stall clock, a regression rule and a no-identity-inference rule apply. The prospect ledger is seeded with 15 codes across AI WLBI, AI Sonoma, silicon photonics, SiC, GaN, HDD, flash and the OSAT channel, each with a current stage, next gate and status. Also: a customer-breadth counter that sets management's "more than a dozen customers" claim against the ledger's S4+ count and concentration; a disclosure-fade log (two prints without specific mention → FADED); and a timing-clock table (benchmark ≈6 months vs AI-W2's ≈9–12; the AI-W2 test-cell install in early CY2027 and the high-volume decision after it; AI-P1 Device 2 ramp in CY2027; CY2026 gates due at the Q2 FY27 print).
+- **AE3 orders and wins (centerpieces 3–4):** an order ledger covering every disclosed order, with out-of-cycle standalone order releases swept at Step 0. Win tiers: A award/forecast, B PO, C revenue/installed, D repeat; a bottom-line "win" needs Tier B+. Each win is classed as new customer, new device, new market or new platform. Metrics: new production customers per fiscal year, consumables pull-through, and dollar-weighted wins (undisclosed orders are never estimated).
+- **Complements:** AE4 mix, concentration and consumables (Systems / Contactors / Services; contactors fell from 57% to 30% of revenue FY24 → FY26); AE5 capacity and gross-margin mix reads; AE6 guidance annotations (remaining-revenue run-rate, NI-% → $, non-GAAP pretax margin because non-GAAP NI is not tax-adjusted), commitments ledger (five of five met so far), re-framing log and credibility score; AE7 cross-examination with six standing claims (wafer-level shift, hyperscaler ASIC volumes, silicon photonics, SiC recovery, memory, the WLBI + PLBI "only supplier" claim), cross-referencing `avgo.md`, `mrvl.md`, `mu.md`, `skhynix.md` and `samsung.md`; AE8 working capital, the ATM / shelf, and DTA valuation-allowance risk; AE9 3j prompts; AE10 bottom line replaces core Step 4.
+- **Appendix:** IOMA on non-GAAP operating income, labelled calendar-shifted in FY27, with a TTM row for lumpiness and a forward FY IOMA on a non-GAAP NI basis (no quarterly guide). ROIC uses the 21% statutory tax rate while the effective rate is a benefit, adds an ex-deferred-tax-assets row, and sets a ≈12% hurdle. Valuation hook (EV ÷ guided revenue, EV ÷ backlog, P/E on the NI floor); named franchises.
+- **Reference Anchors** are seeded from primary documents only: the Q4 FY25 to Q1 FY27 releases (SEC 8-K Ex. 99.1, through Nov 2, 2026), the FY26 10-K and the Apr / Oct 2026 8-Ks. No call-sourced items are seeded; the first run must add [Call] items from the primary transcript. The fiscal-year-end change (to the Friday nearest June 30 from FY27; transition month May 30–Jun 26, 2026) is set out in the Definitions table. SKILL.md routing row added at the top of the company table. Does not trigger cloud.md or ai-buildout.md.
+
+## 2026-11-01 — New company module: Synopsys (`modules/snps.md`, SN1–SN8 + Appendix)
+
+Built around Yi's three stated priorities: **(1) how Synopsys keeps up with Cadence and Siemens EDA across segments, (2) how its weak areas — design IP above all — are performing, (3) whether it is on target against the Sep 30, 2026 Investor Day forecast.** Organizing rules: strip Ansys and the divestitures before crediting growth; share claims need evidence (relative spreads, named displacements, labeled third-party share data), not adjectives; management attributions are tested with the claim-check method; the Investor Day is the yardstick.
+
+- **SN1 segment growth & organic bridge:** segment table with the EDA / Ansys (S&A) / Design IP product groups from the IR financial supplement, organic bridge (Ansys inorganic period — Q4 FY26 is the first clean YoY — four divestitures, FY26 channel accounting change), revenue-type mix, backlog, geography.
+- **SN2 competitive cross-examination (centerpiece):** paired-quarter peer intake (Cadence and Siemens quarters end one month before Synopsys's and report first); ten-arena crosswalk (EDA total, digital, custom, verification, HAV, IP, simulation, 3DIC, AI/agentic, foundry enablement); rule that Cadence's three product groups are the only like-for-like growth series, so sub-arena verdicts rest on named wins and labeled share estimates; arena verdict scale (GAINING / HOLDING / LOSING / UNVERIFIABLE); evidence ladder; relative-spread table incl. two-year stacks and the margin gap Elliott targets; claim ledger seeded with seven standing claims and provisional verdicts from the first paired quarter (SNPS Q3 FY26 vs CDNS Q2 2026: EDA ≈−9.5 pts, IP ≈−29 pts, non-GAAP OM −3.9 pts); independent data (ESD Alliance EDMD, IPnest, share estimates).
+- **SN3 weak-spot register:** W1 design IP, W2 Factory 2 royalties, W3 China, W4 Intel / foundry, W5 Ansys / S&A organic growth, W6 hardware dependence, W7 margin gap vs Cadence, W8 EDA share; status ladder (Weak → Stabilizing → Recovering → Resolved / Relapsing) with an easy-comp rule; IP deep-dive with two-year stack; Factory 2 customer ledger (AWS seeded); disclosure-retreat log.
+- **SN4 Investor Day scorecard:** FY27 guide and FY26–30 targets with required-path math; Ansys synergy ledger ($400M cost by FY27, ~$400M revenue by FY29) with a cost-synergy P&L test; commitments ledger; re-framing log (seeded with the FY27 product-group change — Ansys Semiconductor BU into EDA); "temporary" clocks; credibility score.
+- **Complements:** SN5 guidance annotations (guide path, vs-Investor-Day column, Q4-implied math, hardware-dependence flag, export-control assumption); SN6 margins, earnings quality and capital (street complement — pending Yi's pruning review); SN7 3j prompts; SN8 bottom line replaces core Step 4 with three standing synthesis questions.
+- **Appendix:** IOMA on non-GAAP OI, acquisition-distorted until Q4 FY26 (lead with Design IP segment IOMA meanwhile), segment and divestiture-adjusted variants, forward IOMA from the FY27 guide (≈61%); ROIC with mandatory ex-goodwill & intangibles row, divestiture gains removed; valuation hook vs Cadence; durable named franchises for all three vendors.
+- Reference Anchors seeded from the FY25 10-K, Q1–Q3 FY26 releases, supplements and prepared remarks, the Investor Day release and deck, Cadence Q2 / Q3 2026 8-Ks and CFO commentary, Siemens Q2 / Q3 FY26 releases, and labeled third-party data; call-derived figures tagged [Call] / [3P] for re-verification. SKILL.md routing row added between Spotify and TSMC. Does not trigger cloud.md or ai-buildout.md.
+
+## 2026-10-30 — New company module: Rocket Companies (`modules/rkt.md`, RK1–RK10 + Appendix)
+
+Built around Yi's five stated priorities: **revenue growth, market share gain or loss, profitability growth, integration progress and revenue- and cost-side synergies from the Redfin (closed Jul 1, 2025) and Mr. Cooper (closed Oct 1, 2025) acquisitions, and operational metrics.** Three organizing rules: strip the market (industry origination volume) and the deals (pro forma base) before crediting Rocket with growth, share or margin; treat run-rate synergy claims as unverified until the P&L shows them; test management attributions with the claim-check method.
+
+- **RK1 revenue engine:** extra 3a rows splitting gain on sale into cash vs originated-MSR capitalization, servicing fee income vs MSR decay, segment revenue (Mortgage / All Other); organic proxy order (10-Q ASC 805 pro forma → management standalone → derived); recurring-share claim recomputed from release lines.
+- **RK2 market share:** purchase and refi graded separately; volume-growth decomposition against industry volume, using Rocket + Mr. Cooper combined prior-year originations until Q4-26; owned **share-quality verdict** (EARNED / MIXED / BOUGHT / LOST) by source — recapture, DTC, Redfin/Compass, Rocket Pro pricing credits, correspondent.
+- **RK3 profitability:** Adj EBITDA margin decomposition (mix, synergies, volume, non-cash GOS), expenses ex-items vs the call's expense guide, per-share accretion test against the ≈35% share-count increase, GAAP-to-adjusted gap, MSR-mark stripping.
+- **RK4 integration & synergy tracker (centerpiece):** synergy ledger (Redfin $140M cost / >$60M revenue; Mr. Cooper $400M cost + $100M added for H1-27 / $100M revenue) with status scale; cost-synergy P&L test separating synergy from volume-driven cost falls; revenue-synergy KPI ladder (Redfin attach → 50%, legacy Cooper recapture 60% → 65% by end-2027, servicing-client share of refi, title/closing attach); milestone ledger; integration-cost ledger with a Q2-27 sunset rule; disclosure-retreat log (attach rate and servicing-client share withheld in Q3-26, Redfin P&L absorbed into All Other, channel margins lost at the Q2-26 segment consolidation); four-stage integration ladder per deal with a two-quarter rule.
+- **RK5 operations:** origination, GOS mix decomposition (channel pricing vs mix), capacity and productivity, AI claims logged as evidenced or not, servicing (owned vs subserviced, fee yield, decay, delinquency, MSR sales), real-estate and other KPIs.
+- **Complements:** RK6 guidance annotations (expense guide split, guide-position record), non-synergy commitments ledger, re-framing log, temporary clocks, credibility score; RK7 cross-examination (MBA / GSE industry volume, UWM, PennyMac, loanDepot, Zillow Home Loans, ICE; crosswalk; six standing claims with Q3-26 provisional verdicts; relative spreads; stale-data rule); RK8 capital, MSR and funding (3f rows for an originator's balance sheet; FCF marked n/m with a cash-earnings proxy; MSR economics; Class A / L shares); RK9 3j prompts; RK10 bottom line replaces core Step 4 with two standing synthesis questions.
+- **Appendix:** IOMA on an Adj EBITDA basis (no adjusted OI reported), acquisition-distorted until Q4-26, decremental read when revenue falls, forward IOMA from a derived EBITDA calibrated on the last quarter; **ROE replaces ROIC** (3c-2 financials exception) with RKT normalization (MSR valuation marks net of hedges and bounded integration costs removed; SBC, acquired-intangible amortization and MSR decay kept), ROTCE row, ≈11% cost-of-equity hurdle; SOTP valuation hook; durable named franchises.
+- Reference Anchors seeded from the Q3-26, Q2-26, Q1-26 and Q4-25 releases (SEC 8-K Ex. 99.1), the Redfin and Mr. Cooper deal announcements, the FY2025 10-K, and Q3-25 / Q1-26 / Q3-26 call content; call-derived figures tagged [Call] for re-verification against the primary transcript. SKILL.md routing row added between Reddit and Samsung. Does not trigger cloud.md or ai-buildout.md.
+
+## 2026-10-24 — Step 0a: locate → acquire via Chrome → or stop
+
+Per Yi: when he says "run earnings on [company]", check whether the required files are available; if not, fetch them with his Chrome (Claude in Chrome — MarketScreener member access for transcripts); if they still cannot be obtained, stop and tell him which docs are missing — never proceed before the materials are in place.
+
+- **Step 0 renamed "Document Acquisition & Integrity Check".** New Step 0a replaces the old "required documents present — stop and ask" check with a six-step protocol: (1) pin company / ticker / period (default = latest reported quarter); (2) look in attachments → company subfolder in the earnings workspace (loose folder-name matching) → Google Drive copy only if the local folder is unreachable; (3) acquire missing must-haves through Claude in Chrome — IR site / newsroom / EDGAR for the release or interim report, MarketScreener → company → Transcripts first for the transcript (Seeking Alpha backup, company IR third); verbatim third-party transcripts qualify, summaries never do; never type credentials; (4) save into `<TICKER>/` with `<TICKER>_Q<n>_<YYYY>_<DocType>_<Source>` naming — public PDFs fetched straight into the folder by the device shell and verified (`%PDF`, size, page count), gated transcripts saved via in-page Blob download after a completeness check; Chrome downloads land in `~/Downloads` and are moved when Downloads is accessible, otherwise the doc is read from the open tab and Yi is told where the copy is; (5) hard stop rule before Step 0b — report missing docs, what was tried (source → outcome), and the drop folder, then wait; (6) optional presentation tried once, never blocks. Peer documents requested by modules may be acquired the same way but follow the module's own absence rule.
+- Inputs paragraph, Step 0 report (now lists each document's provenance and save location), Notes line and frontmatter description (new "run earnings on [company]" trigger; description tightened to 981 chars) updated.
+- Tested on Nokia Q3 2026: the MarketScreener transcript (S&P Capital IQ, ~52k characters, complete through the operator close) was readable in Yi's Chrome; MarketScreener blocks direct shell downloads (403), confirming the Chrome route for transcripts; Nokia IR PDFs download directly via the device shell.
+
+## 2026-10-24 (later) — Nokia module: Huawei-replacement / trusted-vendor tracker added (NK8); NK8–NK10 renumbered NK9–NK11
+
+At Yi's request, the geopolitics option offered with the original module is now a full section, replacing the single 3j prompt.
+
+- **NK8a policy tracker:** EU CSA2 (Commission proposal 20 Jan 2026; mobile phase-out ≤36 months from high-risk-list publication; fixed and satellite covered; earliest adoption 2027), Germany (core by end-2026; access/transport management systems by end-2029), UK (end-2027), other EU members, US FCC rip-and-replace, India trusted-source rules, and China's reverse restrictions. Only binding steps count as status changes; rhetoric is logged separately.
+- **NK8b swap ledger:** named contracts only, plus a contested-markets sub-ledger of Nokia wins and losses against Huawei where no ban applies; share-of-swap count versus Ericsson and Samsung over a rolling eight quarters.
+- **NK8c swap-pool sizing frame:** third-party estimates (GSMA, European Commission, Strand Consult) compared with Nokia's MI scale; operator-sourced figures discounted; natural refresh cycle netted out.
+- **NK8d evidence in Nokia's numbers:** MI EMEA spread versus Ericsson; named awards; verbatim swap commentary (silence logged); capacity claims; China sales; sovereign wins. Credit for swaps only when an award or Nokia's own commentary ties growth to a swap.
+- **NK8e swap-thesis ladder:** Proposed → Enacted → Tendering → Revenue, with demotion triggers and a downside watch (China retaliation, licensing disputes with Chinese licensees, capex crowd-out, Huawei pricing). Q3 2026 = Stage 0 (Proposed).
+- **Integration:** ownership-map row; Reference Anchors trusted-vendor block; NK1a H5 now evidenced in NK8; NK4b EMEA read cites NK8; NK10's geopolitics prompt replaced by a tariffs/trade prompt; NK11 bottom line gained pillar 6. Guidance annotations, 3j prompts and bottom line renumbered NK9, NK10 and NK11. SKILL.md routing row updated.
+
+## 2026-10-24 — New company module: Nokia (`modules/nokia.md`, NK1–NK10 + Appendix)
+
+Built around Yi's three stated lenses: **(1) the NVIDIA angle** — why NVIDIA invested USD 1.0B (2.90% stake, Oct 2025) and what tangible results the partnership produces; **(2) growth engines** — screen every growth candidate and track the ones capable of sizable growth; **(3) the mature core** — health of the bread-and-butter Mobile Infrastructure business and telecom-operator base. Everything else runs through the core skill; catch-all prompts fold into core 3j. Two organizing rules: keep today's engine (AI & Cloud optical + IP) separate from tomorrow's option (AI-RAN), and treat every management attribution as a hypothesis (claim-check method).
+
+- **NK1 NVIDIA partnership tracker:** NK1a thesis map — five NVIDIA hypotheses (H1 RAN baseband onto CUDA; H2 cell sites as edge-AI grid; H3 6G as software-on-CUDA; H4 Nokia networking inside NVIDIA AI factories — SR Linux on Spectrum-X, optical "explore"; H5 trusted US-anchored telecom stack) each with confirming evidence and disclosure location; NK1b operator commercialization funnel (Announced → Lab → Live trial → Pilot → First paid contract → Scaled); NK1c milestone ledger seeded with the Oct 2025 / Jul 2026 / Oct 2026 commitments (pilots end-2026, GA 2027, spectral-efficiency 50% 2027 / >100% 2028, operator trials 2027, subscription model) + re-framing log; NK1d value-capture test (hardware path, who books GPU/server revenue, Nokia's software take, TCO, share effect); NK1e DC-networking leg; NK1f stake and exclusivity health; NK1g four-stage ladder (Narrative / Validating / Commercializing / Scaling, two-consecutive-quarter gate) — **Q3 2026 = Stage 1 Validating**.
+- **NK2 AI & Cloud engine (Optical + IP):** customer-type and BU rows on core 3d; orders/backlog/conversion (rolling-4Q order rule, supply-driven pull-in check, conversion test); design-win ramp ledger; capacity (InP Fab 2, Chandler, supply constraints); NI margin path with a three-quarter "temporary dilution" clock.
+- **NK3 growth-candidate screen** with promotion rule (≥15% cc two quarters at ≥~5% of sales, or ≥~EUR 250M attributable order, or a quantified management target) and demotion rule; Q3 2026 screen: AI & Cloud promoted, AI-RAN routed to NK1, Defense / telco optical / InP monetization on watch, Technology Standards and Core Software mature.
+- **NK4 mature core:** MI rows on core 3d incl. MI ex-Technology Standards growth; Radio market-vs-share-vs-timing split with Q3→Q4 pull-forward tracker and regional read; Technology Standards run-rate ex-catch-up and licensing ledger; Core Software pruning-vs-supply split; Fixed Networks pruning test; cost engine (2023–26 program, China/NSB, Europe, Infinera synergies, Group Common).
+- **NK5 cross-examination** (claim-check method): peer intake (Ericsson required for RAN, Ciena required for optical, Cisco/Arista/HPE for IP, operator and hyperscaler capex, AI-RAN skeptic panel), crosswalk, peer panels, claim ledger seeded with seven standing claims, recurring-excuse rule, relative-spread table.
+- **Street complements installed pending Yi's pruning review:** NK6 2028-target / strategic-KPI scoreboard (CMD Nov 2025); NK7 cash, earnings quality and capital allocation (FCF conversion vs guide, working-capital-to-secure-supply, recurring restructuring kept in ROIC, venture-fund gains in comparable EPS, divestiture ledger). Offered but not installed: geopolitics / trusted-vendor dashboard (kept as NK9 prompts), SOTP valuation hook.
+- **NK8** guidance annotations (assumption-table path, Q4-implied math, forward IOMA, 2027 assumption → guidance watch); **NK9** 3j prompts; **NK10** bottom line replaces core Step 4 (NVIDIA scored on two clocks: NVIDIA's thesis vs Nokia's economics).
+- Appendix: IOMA on comparable OP plus NI / MI segment IOMA, MI ex-Technology Standards, constant-currency, restructuring-burdened and forward variants; ROIC notes; durable named franchises.
+- Reference Anchors seeded from the Q1–Q3 2026 interim reports, CMD 2025 release, NVIDIA investment release (28 Oct 2025), Nokia AI-RAN releases (Jul / Oct 2026), Ciena FQ3 2026 8-K; Ericsson Q3 2026 and Dell'Oro figures tagged [3P] for re-verification.
+- Routing: SKILL.md company row added between Netflix and Oracle. Telecom industry row and `telecom.md` header now state the module is for service providers only, so equipment vendors (Nokia, Ericsson) never load it on "5G/spectrum" keywords. Does not trigger `cloud.md` or `ai-buildout.md`.
+
+## 2026-10-21 (later) — ROIC normalization: one-time effects discarded from every input
+
+Per Yi: ROIC must exclude one-time effects. 3c-2 previously only added back disclosed one-time charges to operating income. Now:
+- **Symmetric removal** across charges *and* gains (asset-sale gains, insurance recoveries, reserve releases), plus revenue/margin one-offs (cumulative catch-ups, one-time licence revenue, estimate-change catch-ups).
+- **Both periods normalized** — prior-year quarter gets the same treatment so YoY isn't manufactured.
+- **Tax rate normalized:** effective-ex-discrete → reported effective (if no discrete items and 10–35%) → statutory, applied to normalized OI.
+- **Invested capital normalized:** impairments/write-offs between the two dates added back; material one-time balances (held-for-sale assets, one-time tax receivables, one-time accruals) excluded when disclosed.
+- **Guardrails:** recurring "non-recurring" charges (3 of last 4 quarters or 3 straight years) stay in; unquantified items flagged, never estimated; SBC never added back; start from GAAP OI, not company-adjusted OI.
+- **Output:** normalization reconciliation table above the ROIC table; headline and scorecard row relabelled "ROIC (normalized)"; memo row shows unadjusted ROIC for audit only. ROE substitute for financials follows the same rules plus below-the-line one-offs.
+
+## 2026-10-21 — ROIC added as a standing core metric (3c-2), paired with IOMA
+
+Audit finding: the core workflow had no return-on-capital metric. ROIC appeared only as passing mentions in `msft.md` (MS6b "slow arbiters") and `amzn.md` (capex-return proxies), so ~30 other modules never produced it.
+
+- **3c renamed "Key Return Metrics — IOMA & ROIC".** IOMA text unchanged, now 3c-1; existing module references to "3c" for IOMA still resolve.
+- **New 3c-2 ROIC:** NOPAT = GAAP OI + listed one-time add-backs (SBC *not* added back) × (1 − effective tax rate, statutory fallback when distorted), annualized (TTM for seasonal businesses). Invested capital = operating approach, period-end: total assets − cash & marketable securities − non-interest-bearing current liabilities; goodwill included, with an ex-goodwill line after material M&A. Computed for this quarter and the prior-year quarter; table includes NOPAT margin × capital turnover decomposition and incremental ROIC (ΔNOPAT ÷ ΔIC YoY, n/m guards). Interpretation bands vs ~8–10% cost-of-capital proxy; trend-over-level read for capex cycles. Financials (insurers, lenders) substitute ROE. Company-module ROIC variants render as extra rows in the 3c-2 table.
+- **Scorecard (Step 2):** ROIC row added directly under IOMA; Key Driver rule exception — driver = the decomposition leg that moved ROIC.
+- **Step 0e:** total current liabilities added to the minimum balance-sheet check. **Notes / Output Format / frontmatter description** updated.
+- `msft.md` and `amzn.md` ROIC mentions now point to core 3c-2 (single-home rule).
+
+## 2026-10-12 (later) — New company module: DICK'S Sporting Goods (`modules/dks.md`, DKS1–DKS11 + Appendix)
+
+Built around Yi's stated thesis: make sure the **core DICK'S Business model stays intact** and track the **inflection point for the Foot Locker Business** (acquired Sept 8, 2025). The two segments are graded separately, and management attributions are tested against peers and brand partners using the claim-check method.
+
+- **Pillar 1 — core intact (DKS1–DKS4):** DKS1 demand & share (comp, ticket vs transactions, stacks, and an owned **space-adjustment method** because DKS keeps relocated stores in comps since FY2022 — House of Sport / Field House relocations count as comp growth); DKS2 merchandise margin & pricing power (DICK'S GM vs peers' promotions; tariff refunds booked in corporate & other never credited to the segment); DKS3 operating-cost bridge (implied cost Δ = op-margin Δ − GM Δ, HoS/FH program ledger, segment IOMA vs the ≈11% post-COVID margin plateau); DKS4 ecosystem (ScoreCard, GameChanger, media network).
+- **Pillar 2 — Foot Locker inflection (DKS5–DKS6):** DKS5 dashboard plus a **four-stage inflection ladder** (0 Deteriorating → 1 Stabilizing → 2 Inflecting → 3 Proven) with explicit gates, a two-consecutive-quarter rule (Q1 FY26 false start as template), closure-transfer and comp-base-switch (Q4 FY26) rules; DKS6 commitments ledger for both businesses (seeded; two Foot Locker waypoints already missed), "temporary" roll-off clocks (3-quarter reclassification rule), re-framing log, credibility score.
+- **Complements:** DKS7 cross-examination (peer / partner intake with a stale-data rule since Academy and Nike report after DKS; definitional crosswalk; peer panel; claim ledger seeded with six standing claims and provisional verdicts; relative-spread table incl. Foot Locker vs JD North America LFL); DKS8 Nike & brand watch (NA wholesale share, classics reset, vendor concentration ≈31%, challenger-brand DTC tilt); DKS9 segment-to-consolidated bridge, guidance tracker by segment, guide-change decomposition (Aug 2026: ≈73% of the OI cut was Foot Locker), capital-allocation doctrine; DKS10 3j prompts; DKS11 bottom line replaces core Step 4 with two standing synthesis questions (core lead earned or bought; Foot Locker a carryable drag or damaging the core).
+- Appendix: consolidated IOMA flagged acquisition-distorted until Q4 FY26; DICK'S segment IOMA (Q2 FY26 ≈5%) and forward segment IOMA from the FY guide (Aug 2026 guide ≈0%); SOTP valuation hook (residual value implied for Foot Locker); durable named franchises.
+- Reference Anchors seeded from the Q2 FY26 and FY2025 releases, the FY2025 10-K, the DKS comp-revision note, and same-quarter Academy / JD / Genesco / Caleres / Nike prints; call-derived figures tagged [Call] for re-verification against the primary transcript, third-party data tagged [3P]. SKILL.md routing row added between Chime Financial and Duolingo. Does not trigger cloud.md or ai-buildout.md.
+
+## 2026-10-12 — New company module: Otis Worldwide (`modules/otis.md`, OT1–OT9 + Appendix)
+
+Built around Yi's stated focus: Otis's 2026 **turnaround and operational-improvement effort**, graded on **organic revenue, gross margin, and operating margin**, with an explicit rule that **management attributions are hypotheses to be tested against the industry**, not findings.
+
+- **OT1 Organic revenue quality** (renders in 3a/3d): sub-line table (maintenance / repair / mod / NE by region, orders and backlog cc) plus the owned **maintenance-growth residual** = maintenance organic − (portfolio growth + price), the core internal-consistency test (Q2 2026 residual ≈ −4 pts).
+- **OT2 Gross margin** (3b slot): consolidated GM from the combined cost-of-sales line; product/service split only if the 10-Q presents it; explicit rule not to compare GM levels with peers (they report costs by nature).
+- **OT3 Operating margin & bridge**: adj / Service / NE / GAAP margins, GAAP-vs-adjusted gap (UpLift-era recurring restructuring), mix-is-structural read, savings-vs-margin reconciliation.
+- **OT4 Turnaround tracker (centerpiece)**: commitments ledger seeded with the Q3/Q4 2026 waypoints, the "temporary" $30M ramp cost, retention, repair micro-pricing, FY26 guide, the Feb 2024 medium-term targets, UpLift savings; "temporary" roll-off clocks (3-quarter reclassification rule); re-framing log; credibility score.
+- **OT5 Portfolio health**: retention / conversion / net churn / price ex-vs-net-of-mix-and-churn gap; disclosure-retreat log (global retention not disclosed since 2024's 92.4%).
+- **OT6 Industry cross-examination**: same-quarter peer intake (KONE, Schindler required when supplied; TKE / Japanese OEMs optional) extending Step 0; definitional crosswalk; peer panel; **attribution test / excuse ledger** with verdict scale INDUSTRY / ABSORBABLE→EXECUTION GAP / OTIS-SPECIFIC / UNVERIFIABLE and a recurring-excuse rule; relative-spread table; labeled third-party data checks.
+- **OT7** guidance annotations (guide-path column, H2-implied math, waypoint-dependence flag, FX vs operational split); **OT8** 3j prompts (CEO succession, KONE–TKE, buybacks vs FCF, advances); **OT9** bottom line replaces core Step 4 with a six-pillar verdict table and the standing synthesis question.
+- Appendix: Service- and NE-segment IOMA, constant-currency and restructuring-burdened variants; durable named franchises (Otis ONE, Gen platforms, UpLift, AI micro-pricing; KONE 24/7 / DX, Schindler Ahead, TKE MAX).
+- Reference Anchors seeded from the Q2 2026 print, FY2025 10-K, 2024 Investor Day, and KONE / Schindler H1 2026 primary documents. SKILL.md routing row added between Oracle and Philip Morris. Does not trigger cloud.md or ai-buildout.md.
+
+## 2026-09-30 (later) — Skill-wide de-duplication: all 31 remaining modules restructured to the single-home rule
+
+Following the MU audit below, every other module was audited for the same two defects (module re-rendering tables the core already renders; the same concept re-explained across sections) and rewritten to the `mu.md` template. **Total module text 145k → 121k words (−17%) with no section IDs removed, no cross-module reference broken, no HTML tables or mojibake remaining.** Verified programmatically: heading IDs old vs new per file, own-prefix and C-/B- references resolve, U+FFFD and CJK scan (the one CJK hit is the intentional 영업이익 term in `skhynix.md`).
+
+**Applied to every company module (unless noted):**
+- **Section Ownership Map** near the top; **Reference Anchors** block (dated, "re-verify every print") holding every hard-coded last-print figure — sections now describe what to look for, not last quarter's values.
+- Segment/BU tables → rendered once in core 3d (module specifies extra rows and supplies reads, or its richer table takes the 3d slot); guidance tables → 3e row annotations; balance-sheet / capex / buyback / share-count / FCF tables → extra rows + reads on core 3f/3g; second catch-all → prompts folded into 3j; second bottom line → verdict table (Pillar | Verdict | Evidence | Ref) that **replaces core Step 4**.
+- Definitions tables keep definitions only (Owner column added); context "pillars"/"traps" lists became one-liners pointing to owners; inline-styled HTML tables converted to pipe tables.
+
+**Per-module highlights (old → new words):**
+- Memory & semis — `skhynix` 4.9k→4.1k, `samsung` 4.6k→4.0k, `sndk` 4.7k→4.1k: flip-signals defined only in the synthesis section (S7/SE7/SN8) with an "Evidence lives in" column; FX-strip, trade-ratio, 2nd-derivative and HBM-adjudication reads single-homed. `avgo` 5.5k→4.8k (B3 customer tracker now a changes-vs-prior column; ladder rungs in anchors; B8↔`mrvl` V8 reciprocal refs kept). `mrvl` 6.3k→4.9k ("beat is the floor / FY segment guide is the signal" now once in V9; custom-mix GM dilution once in V4). `tsmc` 4.2k→4.4k (+5%: already pipe-tabled; Standing Baseline folded into anchors; memory-demand flip-signal feed described once in TS6 naming M7/S7/SE7; DISC/BRKR/EST/N-D legend now module-wide).
+- Hyperscalers & AI — `googl` 7.3k→5.5k (capex-trajectory read once in A7.1; capacity-vs-demand tracker once in A7.3 with C-4 owning mechanics; useful-life once in `cloud.md` C-2; naming carve-out once in intro; A7.2 B-subset mapping kept verbatim). `msft` 7.3k→5.6k (MS4 backlog table now renders in C-3's slot; OpenAI terms in anchors; GAAP-IOMA rule once in MS11). `amzn` 4.9k→4.9k and `amzn-analyst-trackers` 2.9k→3.0k (T5/T6 tables now render inside AMZN7/AMZN8/3g; explicit integration map so no table renders twice; no anchors — module carries no last-print numbers). `meta` 4.2k→3.0k. `orcl` 1.5k→1.7k and `spcx` 3.4k→3.2k (state-of-play figures moved to anchors; SX0 pillars only). Shared: `cloud.md` 2.3k→2.1k (C-1/C-2/C-5 tables → core 3d/3g rows; C-7 supplies rows to the company verdict table; C-4 delegates company reinterpretations), `ai-buildout.md` 2.8k→2.7k (B-8 supplies rows to the company verdict table, industry-signals paragraph kept; B-5 useful-life → pointer to C-2; B-6 circularity check stated once for hyperscaler-investee cases; B-7 also routes to `avgo.md`).
+- Consumer internet — `abnb` 6.4k→4.4k, `app` 5.2k→3.2k, `duol` 5.1k→3.3k, `unity` 6.3k→4.3k, `spot` 5.1k→4.1k, `rddt` 3.5k→2.7k, `rblx` 2.5k→2.2k, `nflx` 6.4k→6.0k (recently written, mostly unique; ~60 embedded figures moved to one anchors block). KPI-decomposition tables (GBV = nights × ADR × take rate; bookings-vs-revenue deferral; rails; Vector/Strategic Grow) kept once in the module. `rddt` sections are title-keyed; stale "R7/R8" pointers replaced with title references.
+- Fintech / healthcare / telecom / valuation — `afrm` 6.0k→5.2k, `chime` 6.9k→5.3k, `cvna` 5.4k→4.7k (Thesis Tracker scorecards merged into the bottom-line verdict table; rubric kept), `moh` 5.2k→5.1k (already single-homed; plan-anchor tables kept in owning trackers by design), `pm` 6.5k→6.0k (~60 Q2-26/FY25 figures moved to anchors with RE-VERIFY markers; "IOMA (organic)" variant and named franchises kept verbatim). `att` 1.2k→1.4k and `telecom` 0.6k→0.8k: telecom.md now explicitly owns generic KPI definitions for company modules layered on it; att keeps AT&T-specific rows; A8 replaces both Step 4 and T9; T9 replaces Step 4 only when no company module defines a bottom line. `valuation` 0.75k→0.9k: V2/V4 compute from core 3f/3g figures instead of re-tabulating; stays universal, no company content.
+
+**Modules that grew slightly** (`att`, `telecom`, `valuation`, `orcl`, `tsmc`, `amzn-analyst-trackers`) had little internal duplication; the growth is the ownership map / anchors scaffolding and explicit de-dup pointers, which pay for themselves at render time by preventing duplicate tables.
+
+## 2026-09-30 — MU module de-duplication audit + core single-home rule
+
+**Why:** the rendered MU quarterly report was bloated — the same information appeared in multiple places. An audit of `modules/mu.md` against the core SKILL.md and against itself found two causes: (1) the module re-rendered tables the core already renders (BU table vs 3d, guidance table + forward IOMA vs 3e, inventory/capex lines vs 3f/3g, a second catch-all vs 3j, a second bottom line vs Step 4); (2) the module re-explained the same concepts across sections — flip-signal definitions appeared ~8 times (a "flip-signal source" bullet closing each of M3–M6, then M7, then M11), the HBM trade ratio 5×, price-vs-mix 5×, the 2nd-derivative ASP read 4×, underutilization/LCM charges 4×, LTA coverage 7×, the "don't call a top" caveat 4×, plus FQ2'26 reference numbers hard-coded across six sections. Also fixed a stray CJK string ("deficit持续") in the M4 table.
+
+**`SKILL.md` — new "Single-home rule" under Step 5** (applies to every core section and every module): each fact, table, number, and interpretive point appears exactly once, in its owning section; other sections cite it by ID. Tables render once (core section renders, module contributes reads); module catch-all overlays fold into 3j; the bottom line gives verdicts with evidence pointers rather than re-narrating; module reference anchors live in one dated block. Scorecard and the Step 6 appendix are the only sanctioned repetition. **Output-order exception added:** a company module that defines its own Bottom Line now *replaces* core Step 4 (written once, in Step 4's slot) — a report never carries two bottom lines. Step 4 text updated to say so.
+
+**`modules/mu.md` — restructured (same M1–M11 numbering, ~40% shorter):**
+- New **Section Ownership Map** at the top assigning every topic one home, and a **Reference Anchors** block (dated FQ2'26, re-verify each print) that now holds every hard-coded number — sections describe what to look for, not last quarter's values.
+- Context: five pillars now each point to their owning section; the four analytical traps are one-liners pointing to where each is handled (M1, valuation V5, M5, M4) instead of mini-explanations.
+- Definitions table: notes column replaced by an "Owner" column; interpretive content moved to owners (trade ratio and nodes → M4; price-vs-mix → M1).
+- M2 no longer renders a BU table — it supplies the MU reads on the core 3d table (which gains the CMBU+CDBU engine row).
+- M3–M6 lose their trailing "flip-signal source" bullets; M7 is the single home for flip-signal definitions and scoring, with an "Evidence lives in" column pointing back.
+- M1 keeps price-vs-mix; M6 keeps the 2nd-derivative; M4 keeps trade ratio, capex split, fab timing, nodes/yields and underutilization/LCM (previously spread across Context, Definitions, M4, M9, M10).
+- M5 owns DIO / pre-build / channel DOI; core 3f keeps only the inventory $ line.
+- M9 is now "Guidance Annotations for Core 3e" — rows and derivations to add to the 3e table plus the MU forward-IOMA and beat-and-raise reads; no second guidance table.
+- M10 shrinks to four MU-specific 3j prompts (China exposure/export controls, Crucial exit perimeter, CHIPS Act/subsidy milestones, Q&A disclosures and refusals); the other six former items already had owners.
+- M11 is a five-row verdict table (verdict / one-line evidence / section ref) plus a two-sentence close, and replaces core Step 4.
+
+**Not changed:** the other company modules still carry their own bottom-line sections and per-section reads; the new core rule now governs their rendering, but their text has not been restructured. Candidates for the same treatment next: `skhynix.md`, `samsung.md`, `sndk.md` (same dashboard DNA as MU).
+
+## Suggested commit message
+
+```
+MU module de-dup audit + core single-home output rule
+
+- SKILL.md: Step 5 "Single-home rule" (each fact/table/read appears once;
+  cite by section ID; tables render in core; catch-alls merge into 3j;
+  bottom line = verdicts + pointers); module bottom line replaces Step 4
+- modules/mu.md: ownership map + dated reference-anchor block; flip-signals
+  defined only in M7; M2 = reads on 3d table; M9 = 3e annotations; M10 =
+  four 3j prompts; M11 = verdict table replacing Step 4; fixed stray CJK
+```
+
+## 2026-09-01 — Added Philip Morris International (PM) company-specific module
+
+Added `modules/pm.md` — a full company module built around the user's two stated pillars: **(1) smoke-free growth health** — are the non-combustible businesses (IQOS, ZYN, VEEV) growing healthily: volume-led, share-holding, margin-accretive, and on the mix-shift path toward two-thirds of revenue by 2030 — and **(2) the combustible cash cow** — is pricing more than offsetting managed volume decline, with gross profit still growing and cash conversion funding the transition, the dividend, and deleveraging. Street-tracked complements were derived from what analysts and the market actually traded on across 2025–2026 prints (US ZYN offtake/share first, HTU adjusted IMS second) and installed per the user's selection: guidance-vs-algorithm, regulatory/excise watch, and competitive & category watch; a standalone FX & EM dashboard was offered and **declined** (FX handling lives in PM8's FX-vs-operational guidance decomposition and the IOMA appendix instead).
+
+Structure: PM Context (2026 three-segment restructure — International Smoke-Free / International Combustibles / United States — mapping one-to-one onto the pillars; organic-vs-reported, shipments-vs-adjusted-IMS, and oral unit-basis disciplines; guidance cadence incl. the "for currency only" revision pattern; 2026–28 algorithm; capital-allocation doctrine; CFO transition to Andolina; a 2025–26 stock-reaction ledger). Pillar 1: PM1 transition scoreboard (four-leg "growing healthily" test: volume-led, share-holding, margin-accretive, mix-advancing at ~2.5pp/yr toward two-thirds by 2030), PM2 IQOS/HTU engine (adjusted-IMS-first discipline, exclusion-list watch, new-market cohorts, category-share moat), PM3 ZYN US battleground (offtake-vs-shipments pairing rule, category-growth × share × promo decomposition, 2026 response ladder incl. ULTRA and the first-and-only pouch MRTP, tracker-labeling discipline), PM4 international oral + VEEV (ex-Nordics compounding, legacy-snus stripping, multi-category evidence), PM5 US segment & IQOS ILUMA launch tracker (five-rung milestone ladder gated on the pending ILUMA PMTA; no US HTU credited before authorization). Pillar 2: PM6 combustible cash-cow operations (pricing > volume-decline equation, exceptional-vs-run-rate pricing separation, elasticity and over-milking watch, cushion-vs-mask debate routed to PM12), PM7 cash engine / dividend / deleveraging (September dividend raise as the annual confidence signal, ~2x leverage milestone → buyback optionality, OCF-conversion proof). Complements: PM8 guidance vs the 2026–28 algorithm (FX-vs-operational decomposition of every revision; convergence tracker), PM9 regulatory/excise/litigation watch (five lanes: FDA, EU excise/TPD, EM excise shocks, RBH Canada/litigation, MRTP-as-asset), PM10 competitive & category watch (VELO/on!/Rogue/FRE, Ploom/glo/lil, category-growth-vs-share two-layer rule, BAT/JT cross-reads). PM11 catch-all, PM12 bottom line with the standing synthesis question (combustible cushion funding a healthy transition vs masking a weakening growth franchise). Appendix: IOMA on adjusted OI plus a PM-specific **"IOMA (organic)"** variant (Δorganic adj OI ÷ Δorganic revenue — FX swings distort reported-basis IOMA; lead with organic when they diverge), forward IOMA from organic guidance, segment IOMA (International Smoke-Free incremental margin as the purest pillar-1 test), volume-metric discipline, named durable franchises per the Waymo/TPU precedent (IQOS/ILUMA/TEREA/HEETS, ZYN incl. ULTRA, VEEV, Marlboro; competitor franchises VELO, on!, Ploom, glo, lil).
+
+Context vintage: Q2 2026 report (July 2026) and the February 2026 FY2025 report; RE-VERIFY markers on the multi-year algorithm and the ILUMA ladder rung. Registered Philip Morris International → `modules/pm.md` in the routing table (between Oracle and Roblox). Does not trigger `cloud.md` or `ai-buildout.md`.
+
+## Unchanged
+
+- All other company modules, `modules/valuation.md`, `modules/telecom.md`, `modules/cloud.md`, `modules/ai-buildout.md` — no changes
+
+## Suggested commit message
+
+```
+Add Philip Morris International (PM) company-specific module
+
+- modules/pm.md: two stated pillars — smoke-free growth health (PM1–PM5:
+  transition scoreboard w/ four-leg health test, IQOS/HTU adjusted-IMS
+  engine, ZYN US battleground w/ offtake-vs-shipments and category×share
+  decomposition, international oral + VEEV, US segment & ILUMA launch
+  ladder) and combustible cash cow (PM6–PM7: pricing>decline equation,
+  cash engine / dividend / deleveraging doctrine)
+- Street complements per user selection: PM8 guidance vs 2026–28
+  algorithm (FX-vs-operational revision decomposition), PM9 regulatory/
+  excise/litigation watch (five lanes), PM10 competitive & category
+  watch; FX dashboard offered and declined
+- Appendix: IOMA on adjusted OI + PM-specific "IOMA (organic)" variant;
+  segment IOMA; oral unit-basis and IMS-vs-shipment disciplines; named
+  durable franchises (IQOS/ILUMA, ZYN/ULTRA, VEEV, Marlboro + rivals)
+- SKILL.md: routing row Philip Morris International | PM | modules/pm.md
+```
+
+## 2026-07-22 — GOOGL AI deep-dive block (A7–A12) + new core Source Discipline rule
+
+**New `SKILL.md` section: "Source Discipline"** (inserted after Inputs, before Workflow — applies to every analysis and every module, not just GOOGL). Codifies, at the user's direction, a rule that surfaced during dry-run testing: numbers, guidance figures, and management language must come only from official primary documents (press release/shareholder letter, transcript, presentation, 10-Q/10-K); secondary sources (press, sell-side, newsletters, trackers) are permitted only for labeled third-party estimates, out-of-cycle developments between prints, and industry cross-reads, and must never be blended with primary-sourced facts. If a primary document is unavailable for something material, the report says "requires primary docs" rather than substituting coverage.
+
+**`modules/googl.md` — new AI deep-dive block, A7–A12**, consolidating two earlier parallel drafts (never installed) into one structure per the user's restated priorities: AI/datacenter capex & buildout, AI adoption, TPU system roadmap, Gemini development progress, return on AI investment, supply/demand balance, 1P/3P compute balance.
+
+- **A7. AI / Data-Center Capex and Buildout** — A7.1 core capex table (adds capex composition: servers/networking vs data-center shells/land, since the mix controls how fast capex flows to D&A); A7.2 triggers `modules/ai-buildout.md` for the **first time by a hyperscaler module** — a partial overlay (B-1 capacity delivered, B-2 site dashboard, B-6 funding chain/self-funding ratio, B-7 supply-chain cross-reads only; B-3/B-4/B-5 explicitly skipped — Alphabet doesn't disclose neocloud-style dedicated-capacity contracts), **equity-relevant designation** (unlike ORCL's context-only), with an explicit de-dup mapping against `cloud.md` (C-3/C-4 stay under A5; C-5 and the visible-returns cross-check are subsumed here); A7.3 is a new company-wide compute supply/demand language tracker (rolls up the Cloud-segment C-4 read plus internal-workload gating) — **now flagged to run from the primary transcript only**, after dry-run testing showed secondary coverage garbling Alphabet's constraint language.
+- **A8. TPU Program — Silicon Roadmap and Commercialization** — roadmap cadence, deployment scale, external commercialization (deal structure discipline: on-GCP consumption vs off-GCP hardware delivery determines revenue treatment), cross-reads to `avgo.md` and the memory modules. Silicon row extended post-dry-run to **TPU + Axion + merchant GPU** (previously would have only anticipated GPUs).
+- **A9. Gemini and Frontier-Model Development** — release cadence, capability positioning (with a "state of the art" vs "competitive with" wording distinction), efficiency curve (the direct feed into the A12 cost-to-serve channel), distribution breadth, DeepMind pipeline.
+- **A10. AI Adoption Dashboard** — cohort table (consumer/Search/developer/enterprise/internal) with definition-discipline rules: flag definition changes before reading momentum, don't drop a metric that stops being refreshed (log "not refreshed — last given [period]: [value]" instead). Post-dry-run addition: an **out-of-cycle disclosure rule** — annotate milestones landing at product events between prints (I/O, Cloud Next) distinctly from print-disclosed values, never as the quarterly refresh.
+- **A11. First-Party vs Third-Party Compute Balance** — read on **two distinct axes**: silicon mix (1P TPU vs 3P merchant GPU) and workload allocation (1P internal vs 3P customer), with a consistency check against the A5/C-4 capacity-vs-demand framing.
+- **A12. Return on AI Investment — ROI Scorecard** — six return channels (Cloud AI revenue/backlog, AI subscriptions, Search/ads monetization defense, cost-to-serve efficiency, external TPU monetization, internal productivity) scored against the D&A ramp and FCF compression, closing on a four-rung verdict ladder. Post-dry-run addition: an explicit rule to **exclude below-the-line equity marks** (e.g., unrealized gains on non-marketable securities) from every channel read, with a pointer to apply the `ai-buildout.md` B-6 circularity check to Alphabet itself whenever the equity investee behind a large mark is also a TPU/compute customer.
+
+**Naming discipline carve-out.** The module-wide anti-hardcoding rule is amended: **TPU** and **Gemini** are now durable named franchises tracked explicitly every quarter (same treatment as Waymo in A6, Trainium in `amzn.md`); individual generations/versions still rotate and are captured at runtime only.
+
+**Renumbering and cross-reference updates.** Old A8–A11 (Capital Structure, Guidance Specifics, Catch-All Overlay, Bottom Line) renumbered **A13–A16**. Pillar 4 of the Alphabet thesis rewritten as "full-stack AI position and capex ROI." A16 Bottom Line checklist and closing paragraph updated to reference the new A7–A12 sections. A2 and A5 each gained a cross-reference note pointing to the new AI-block sections rather than re-deriving TPU/Gemini/adoption material locally. Registered in `SKILL.md`'s AI Infrastructure Buildout Tracker segment-module row and in `ai-buildout.md`'s referenced-by header: `googl.md` is now the third module to trigger `ai-buildout.md` and the first hyperscaler to do so.
+
+**Validation.** Before installing the post-dry-run amendments, the new A7–A12 block was pressure-tested against Alphabet's actual Q1 2026 print (public reporting only, ahead of the Q2 2026 report the same day this entry was written). Findings: A8 had no home in the pre-expansion module for what was arguably the quarter's defining event (the TPU external-commercialization announcement and Anthropic/Meta deals); A10's definition-discipline rules and A11's consistency check both fired on genuine cases; and secondary-source unreliability on exact constraint language and guidance-update timing directly motivated the new core Source Discipline rule.
+
+## Unchanged
+
+- All other company modules, `modules/valuation.md`, `modules/telecom.md`, `modules/cloud.md` — no changes
+- `modules/ai-buildout.md` body sections B-1 through B-8 — unchanged; only the referenced-by header updated
+
+## Suggested commit message
+
+```
+Add GOOGL AI deep-dive block (A7–A12); new core Source Discipline rule
+
+- SKILL.md: new "Source Discipline" section — primary-documents-only for
+  figures/guidance/management language; secondary sources labeled and
+  restricted to estimates, out-of-cycle items, and cross-reads
+- googl.md: new A7 AI/DC capex & buildout (triggers ai-buildout.md subset,
+  first hyperscaler application, equity-relevant), A8 TPU program, A9
+  Gemini/frontier models, A10 AI adoption dashboard, A11 1P/3P compute
+  balance (two axes), A12 AI ROI scorecard (six channels)
+- Anti-hardcoding rule amended: TPU and Gemini are durable named
+  franchises (Waymo/Trainium precedent); generations/versions still
+  runtime-only
+- Old A8–A11 renumbered A13–A16; pillar 4 rewritten as "full-stack AI
+  position and capex ROI"; A2/A5/A16 cross-references updated
+- Post-dry-run refinements: A8 silicon row adds Axion; A10 adds an
+  out-of-cycle-disclosure annotation rule; A12 adds an equity-marks
+  exclusion + ai-buildout B-6 circularity pointer; A7.3 flagged
+  primary-transcript-only
+- SKILL.md and ai-buildout.md referenced-by header updated: googl.md is
+  the third ai-buildout.md trigger and first hyperscaler application
+```
+
+## 2026-07-19 — Added SpaceX (SPCX) company-specific module
+
+Added `modules/spcx.md` — a **full company module** (per user decision, unlike the ORCL buildout-tracker designation) for SpaceX's first earnings as a public company (Q2 2026, expected early August; IPO June 12, 2026). Built around seven pillars: the user's three stated priorities — (1) Starship progress / launch cadence / roadmap-vs-plan, (2) AI infrastructure buildout, (3) Starlink business development — plus the user's pillar-2 addition of **Grok / Cursor / Composer development tracking** (SX4), and the user-selected street complements: segment P&L discipline + definitions traps (folded into SX0b/SX1), consolidated cash engine (SX1), Starshield & government (SX6), Musk communication discipline (SX7), and the related-party & governance ledger (SX8). The lockup/market-structure item offered was declined and is excluded.
+
+Structure: SX0 context + rotating July-2026 state-of-play snapshot (RE-VERIFY); SX0b Critical Definitions (S-1 segment taxonomy with first-print verification duty, internal-launch elimination, xAI-segment decomposition into Grok/X/compute-rental, compute-contract headline-vs-committed discipline, nameplate-vs-utilization, ARPU mix decomposition, four-way capex taxonomy, cross-segment government revenue, Musk statements ≠ guidance classification, unaudited pre-IPO comparatives); SX1 consolidated scorecard with the profitable-core-vs-burn aggregate test and equity-funded cash-engine read; SX2 Starship & Launch with a milestone ladder + slippage ledger treating Starship as the multi-thesis gate (V3, orbital compute, launch costs, Artemis); SX3 applies `ai-buildout.md` B-1–B-8 — **the buildout module's first neocloud-style application** — with overlays for contract termination-optionality (SpaceX off-ramps, "bridge capacity" framings, notice periods), first-party-vs-tenant compute allocation as revealed strategy, equity-funded B-6 variant, and an orbital-compute milestone ladder with explicit skepticism discipline; SX4 Grok/Cursor/Composer (release cadence, benchmark position, usage, $60B conditional Cursor takeover with $10B break fee, Composer model-stack convergence question, ecosystem-coherence test); SX5 Starlink (ARPU-pivot debate, D2C ladder, capacity physics, V3-gated-on-Starship); SX6 Starshield; SX7 first-print guidance-regime documentation + claims ledger; SX8 related-party ledger; SX9 3j overlay (FAA/FCC/environmental/anomalies/spectrum/international); SX10 bottom line with three synthesis questions. Registered SpaceX → `modules/spcx.md` (between SK hynix and Spotify); added `spcx.md` to the ai-buildout trigger cell in SKILL.md and to `ai-buildout.md`'s referenced-by header. `cloud.md` deliberately not triggered (no cloud-services segment).
+
+## Unchanged
+
+- All other company modules, `modules/valuation.md`, `modules/telecom.md`, `modules/cloud.md` — no changes
+- `modules/ai-buildout.md` body sections B-1 through B-8 — unchanged; only the referenced-by header updated
+
+## 2026-07-19 — Added Oracle (ORCL) buildout-tracker module + new shared `ai-buildout.md` segment module
+
+Two new files. **`modules/ai-buildout.md`** is a new shared segment module — the skill's second (after `cloud.md`) — for reading AI infrastructure buildouts as physical-and-financial systems rather than P&Ls, designed per the user's direction to be reusable for neocloud modules (CoreWeave, Nebius) later. Sections B-1–B-8: capacity delivered & utilization (with a timeline-slippage ledger), rotating site/project dashboard with a stage ladder, contracted demand & backlog quality (12-month conversion share as the key metric; concentration trajectory; counterparty-health tracking), contract & capital structure (consumption / take-or-pay / prepay / BYOH / colocation mix as a signal), **AI capex economics — margin trajectory** (user's stated priority: GM%/OM% direction as buildout scales, with a mandatory three-way decomposition of mix vs like-for-like vs contract-vintage, depreciation-queue watch, contracted-vs-realized margin convergence test), **funding chain** (user's stated priority: FCF/debt/equity raised, self-funding ratio = OCF ÷ capex with mandatory capex-definition reconciliation, credit-market read treated as a forward indicator for capex, duration-mismatch and circularity checks), supply-chain cross-reads (routes memory/component findings to `mu.md` / `skhynix.md` / `samsung.md` / `sndk.md`), and a buildout scoreboard bottom line ending in an industry-signals paragraph usable without any equity interest.
+
+**`modules/orcl.md`** is the second context-only-style company module (after `tsmc.md`), designated **buildout tracker** — output = AI buildout status + industry supply/demand signals, no equity verdict, per the user's stated purpose. Triggers both `ai-buildout.md` (primary) and `cloud.md` (OCI segment read), with an explicit de-duplication mapping: cloud C-1/C-2/C-6 render in OR2; C-3/C-4/C-5 are subsumed by the buildout module's deeper B-3, B-1/B-2, B-5/B-6. Oracle overlays include: the GW-delivered disclosure and GPU-utilization watch (with disclosure-drop discipline), Stargate site dashboard seeds, RPO 12-month-conversion-share tracking, OpenAI ≈ half-of-RPO concentration (always source-labeled) with counterparty-health inputs, diversification evidence (customers >$8B), the contracted-vs-realized margin debate (management's "maintaining and improving" claim vs mid-teens third-party GPU-rental figures), BYOH margin mechanics (GP$ vs GM%), the mandatory three-layer capex reconciliation (net cash outlay vs reported vs rating-agency gross), self-funding-ratio tracking, S&P BBB− credit trajectory as a buildout gate, duration mismatch (~19-yr leases vs ~5-yr contracts), and MultiCloud database as the non-AI demand base. A dated state-of-play snapshot (July 2026, FY26 Q4 figures) is marked RE-VERIFY-at-runtime. FY2030 long-term targets are explicitly out of scope by user preference.
+
+Registered Oracle → `modules/orcl.md` in the routing table (between Netflix and Roblox) with its designation noted; added the AI Infrastructure Buildout Tracker row to the segment-modules table; moved `orcl.md` to "current" in the cloud trigger cell; updated `cloud.md`'s referenced-by header with the C-section routing note.
+
+## Unchanged
+
+- All other company modules, `modules/valuation.md`, `modules/telecom.md` — no changes
+- `modules/cloud.md` body sections C-1 through C-7 — unchanged; only the referenced-by header updated
+
+## 2026-07-19 — Added Amazon (AMZN) company-specific module + analyst-trackers reference
+
+Installed two user-supplied files verbatim: `modules/amzn.md` (15 sections, AMZN1–AMZN15) and its required companion `modules/amzn-analyst-trackers.md` (seven trackers T1–T7 plus a consolidated tracker scorecard rendered once before AMZN15). Amazon is now the **third company module to trigger the shared `modules/cloud.md` segment module** (after `googl.md` and `msft.md`); C-1 through C-7 integrate inside AMZN1–AMZN4 rather than rendering separately. Registered Amazon → `modules/amzn.md` in the SKILL.md routing table (between Alphabet and AppLovin), with a note that the trackers file loads alongside it; moved `amzn.md` from "future" to "current" in the cloud trigger cell in both SKILL.md and `modules/cloud.md`.
+
+Structure of the module: three-system thesis frame (AWS/AI infrastructure, commerce/logistics, high-margin options) with two explicit conversion chains; Critical Definitions and Disclosure Traps table (segment vs revenue-category distinction, consolidated-vs-retail gross margin trap, subscription-revenue ≠ Prime-membership trap, capex/finance-lease/FCF definitional reconciliation, custom-silicon and Bedrock evidence separation); AWS growth/demand quality with AWS IOMA on GAAP segment inputs (AMZN1); custom silicon and the layered AI stack with a five-rung Bedrock evidence ladder (AMZN2); OpenAI/Anthropic partnership ledger (AMZN3); capex, buildout stages, supply-demand map, and staged return bridge (AMZN4); segment, margin, commerce, delivery-network, advertising, and Prime/Video sections (AMZN5–AMZN10); AI impact ledger across commerce/ads/operations (AMZN11); other-initiatives gate (AMZN12); guidance and market debate (AMZN13); catch-all unified with core 3j via cross-reference (AMZN14); eight-judgment bottom line with bull/base/bear (AMZN15). Trackers cover: AWS backlog conversion/concentration, agentic-commerce disintermediation, Trainium rack commercialization, infrastructure and commerce input-cost sensitivity (includes memory/storage — cross-read to memory-cycle modules), marketplace/grocery/delivery-density/automation, lease-adjusted capex-return bridge, and antitrust remedy scenarios, each with a fixed mapping into AMZN sections.
+
+Convention notes: this module was authored externally and installed without edits. Its closing line references "Valuation, Sources and Calculation Notes, and the Detailed Source Record … in the order required by SKILL.md" — interpret these as the existing SKILL.md equivalents: `modules/valuation.md` (always loaded) and the Step 6 Condensed Source Appendix. The module's de-duplication rules (core 3j ↔ AMZN14 as one catch-all; core Bottom Line concise with the eight judgments only in AMZN15) are module-local instructions and govern Amazon reports only.
+
+## Unchanged
+
+- All other company modules, `modules/valuation.md`, `modules/telecom.md` — no changes
+- `modules/cloud.md` body sections C-1 through C-7 — unchanged; only the referenced-by header updated
+
+## 2026-07-18 — Added Microsoft (MSFT) company-specific module
+
+Added `modules/msft.md` — the skill's first **hyperscaler company module to trigger the shared `modules/cloud.md` segment module** (previously only `googl.md`). Built around **seven thesis pillars: the user's seven stated priorities plus the structurally unavoidable OpenAI relationship** — (1) Azure/cloud growth durability, (2) AI demand reality and breadth, (3) AI monetization of the installed software base vs the per-seat disruption risk, (4) capex and return on capex, (5) margin resilience, (6) FCF trajectory, (7) the OpenAI relationship. Street-tracked complements folded in from sellside/buyside research: commercial bookings + RPO evidence stack with ex-mega-deal splits and concentration tracking (MS4), Microsoft Cloud gross margin as the most-watched margin line (MS3), the CFO's per-segment $-range guidance practice making forward IOMA formally computable (MS11), MPC as the cyclical swing factor (MS10), and FCF/capital-return mechanics (MS8). Registered Microsoft → `modules/msft.md` in the SKILL.md routing table (between Meta and Micron); moved `msft.md` from "future" to "current" in the cloud segment-module trigger cell in both SKILL.md and `modules/cloud.md`.
+
+### Structural adaptations that define the module
+
+- **Three-cloud taxonomy up front.** Microsoft Cloud (cross-segment aggregate) ≠ Intelligent Cloud (segment) ≠ Azure (growth-rate-only disclosure inside a segment sub-line) — a Critical Definitions table disambiguates, including the June-30 fiscal year (Step 0c trap: "Q2 FY26" = Dec-2025 quarter), the FY25 segment recast (EMS/Power BI per-user out of Azure; Windows Commercial into PBP), and the capex-including-finance-leases convention.
+- **The "allocated capacity guide" reinterpretation (MS2).** During capacity-constrained periods, management frames the Azure guide as a supply-delivery statement, so beats/misses read as capacity execution, not demand — demand must then be read from bookings/RPO (MS4). Plus the first-party GPU allocation wedge: reported Azure understates total AI demand when Copilot usage is absorbing capacity.
+- **IOMA override.** Microsoft's only non-GAAP adjustment (impact from OpenAI investments, an FY26-introduced convention) sits below operating income, so trailing and forward IOMA run on **GAAP operating income, labeled "IOMA (GAAP)"** — and forward IOMA IS formally computable, unusually, from the guided segment revenue ranges minus guided COGS/opex (implied OI midpoint), with a CC-vs-reported FX caveat.
+- **Return-on-capex evidence stack (MS6b).** No single disclosed return metric exists, so the module assembles six: incremental Microsoft Cloud revenue per capex dollar, RPO-coverage of capacity, disclosed efficiency claims verbatim, D&A-vs-cloud-revenue absorption, FCF/ROIC as slow arbiters, and first-party returns via Copilot. Capex decomposition follows management's own framework: short-lived (GPU/CPU, revenue-correlated) vs long-lived (15+ yr DC/land) vs finance leases, with component-cost inflation isolated as capex-without-capacity (also flagged as a cross-read for memory-cycle tracking).
+- **OpenAI as a dedicated section (MS9)** with a dated, explicitly-rotating terms snapshot (terms amended twice in six months as of writing: Oct 2025 restructuring, Apr 2026 non-exclusivity amendment), the accounting-volatility rule (never let OI&E swings contaminate the operating read), concentration-of-RPO tracking, and the circularity critique framed as inputs-to-track rather than a verdict.
+- **The per-seat debate table (MS5).** Bull (Copilot ARPU accretion + agent consumption additive) vs bear (agents erode seat counts; low penetration = unproven willingness-to-pay) kept side-by-side, with seats × ARPU decomposition of M365 Commercial cloud growth as the quarterly scoreboard.
+
+## Unchanged
+
+- `modules/valuation.md`, `modules/telecom.md`, and all other company modules — no changes
+- `modules/cloud.md` body sections C-1 through C-7 — unchanged; only the referenced-by header updated
+
+## 2026-07-18 — Added Netflix (NFLX) company-specific module
+
+Added `modules/nflx.md` — the skill's first **streaming/media** module. Built around **six user-stated priorities as the thesis pillars (NFLX1–NFLX6)**: growth curve, engagement, profitability, price elasticity, content-type expansion (gaming, live events, and the standing "will they add more live sports?" question), and AI impact — plus **five street-tracked complements chosen from a suggested list (NFLX7–NFLX11)**: advertising build-out, content slate & spend efficiency, FCF & capital allocation, competitive & consolidation watch, and a subscriber-proxy dashboard. (A sixth suggestion — a long-term targets scorecard — was offered and not included.) Registered Netflix → `modules/nflx.md` in the SKILL.md routing table (slotted between Molina Healthcare and Roblox).
+
+### The five structural adaptations that define the module
+
+- **Post-subscriber-disclosure regime.** Quarterly membership and ARM disclosure ended after the Q4 2024 report (final print 301.6M) — regional revenue (UCAN/EMEA/LATAM/APAC) is the primary growth decomposition, member/price/ads attribution is qualitative, and NFLX11 rebuilds the volume picture from clearly-labeled external panel data plus company breadcrumbs (milestones, sign-up-spike anecdotes) with a hard never-blend-estimates-with-company-data rule.
+- **GAAP-only reporter → IOMA override.** Netflix publishes no adjusted OI/EBITDA/EPS; the module overrides the core skill's non-GAAP default: **IOMA runs on GAAP operating income, trailing and forward, labeled "IOMA (GAAP)"** (forward derivable from guided revenue × guided OM).
+- **Engagement disclosure as signal.** The "What We Watched" report moves from semi-annual to **annual (published Q1) starting 2027** — NFLX2 centers the flat-hours-vs-teens-revenue debate (view hours +2% H1'26 vs revenue +13%), tests management's "all hours are not created equal" quality-of-hours framework rather than repeating it, benchmarks vs YouTube via Nielsen Gauge, and treats every expansion/reduction in engagement disclosure as its own signal.
+- **Earnings-format plumbing.** Shareholder letter (satisfies the press-release requirement) + separate financial-statements doc + **moderator-run video Q&A** instead of an operator call — with an explicit note wiring the format into the core Step 6 Condensed Source Appendix (minimal prepared remarks; Q&A carries the bulk; attribute to moderator and originating analyst where named).
+- **Split + FCF quirks.** 10-for-1 split effective Nov 17, 2025 (split-adjust all prior per-share figures); content spend flows through **operating** activities (capitalized content assets amortized through COGS), so FCF ≈ OCF − modest PP&E capex and the cash-spend-vs-amort gap — not capex — drives OCF-vs-NI divergence.
+
+### `modules/nflx.md` — structure (NFLX-prefixed, 13 sections + appendix)
+
+Netflix Context (reporting characteristics + six-pillar thesis + section map) → **NFLX1** growth curve (regional revenue, reported vs FX-neutral, member/price/ads decomposition, 2-yr stacks, deceleration reads) → **NFLX2** engagement (the central battleground; quality-of-hours framework; disclosure-cadence watch) → **NFLX3** profitability (FY OM guide as anchor; IOMA (GAAP); one-timer isolation: Brazil tax charge Q3'25, $2.8B WBD break fee Q1'26, break-fee cash taxes Q2'26) → **NFLX4** price elasticity (price-action tracker + four-part evidence chain: revenue response, mgmt churn language, third-party churn proxies, ad-tier spin-down capture; free-trial/free-tier frontier) → **NFLX5** content-type expansion (5a live & sports with rights-portfolio tracker + doctrine-drift watch on the "no full-season rights" stance; 5b cloud-first TV gaming; 5c video podcasts; 5d TF1 aggregation; 5e Netflix House/experiences; 5f theatrical windows; four-axis grading per initiative) → **NFLX6** AI impact (production ~300 titles in 2026, InterPositive/Eyeline stack; product/discovery; full-lifecycle ads AI; ops; risk ledger incl. AI-content commoditization) → **NFLX7** advertising build-out ($1.5B→$3B→~$5.3B'27→~$9B 2030 path; MAV, advertiser count, upfronts, programmatic mix, formats, country expansion) → **NFLX8** content slate & spend efficiency (spend/amort, spend-vs-revenue spread, tentpole pipeline, hit concentration, cancellation discipline) → **NFLX9** FCF & capital allocation (ex-one-timer FCF series, buyback pace vs $55B authorization, post-WBD organic-growth doctrine, net-debt watch) → **NFLX10** competitive & consolidation watch (YouTube via Nielsen; Paramount Skydance × WBD incl. licensing-pull risk; sports-rights market structure) → **NFLX11** subscriber-proxy dashboard → **NFLX12** catch-all overlay (leadership incl. Hastings' June 2026 exit, regulatory, partnerships, split mechanics, Q&A sweep) → **NFLX13** bottom line (six-pillar assessment + NFLX7–11 complement check + standing-doctrine watch: no full-season sports / no near-term free tier / organic over large M&A) → Appendix (IOMA & financial context).
+
+### Seeded baseline (as of the Q2 2026 print, 2026-07-16; runtime supersede mandatory)
+
+Q2'26 revenue $12.56B +13.4% / EPS $0.80; Q3'26 guide $12.86B (+11.7%) & OM 33.2%; FY26 revenue narrowed $51.0–51.4B, OM guide 31.5%, FCF ~$12.5B, cash content spend ~$20B; ads ~$3B on track, MAV 250M+; live ≈5% of content spend / ≈1% of view hours / 6 of top-10 sign-up days; gen-AI in ~300 titles; buybacks $4.7B in Q2, ~$27.1B authorization remaining. A context-vintage note at the top of the module instructs treating embedded figures as calibration anchors, not current data.
+
+### `SKILL.md` — routing table
+
+```
+| Netflix | NFLX | `modules/nflx.md` |
+```
+
+### What did not change
+
+- Core SKILL.md workflow and section structure are unchanged by this addition (the Step 6 appendix was a separate same-day change — see next entry).
+- All other modules (`modules/*.md`) are unchanged.
+
+---
+
+## 2026-07-18 — Added Step 6 — Condensed Source Appendix (core skill)
+
+Added **Step 6 — Condensed Source Appendix (Press Release & Transcript)** to `SKILL.md` as the **permanent final section of every report** — after the Bottom Line, after all industry/company module output, and after the valuation module. Wired into four places so it cannot be dropped: the frontmatter description, the Output Format structure list, Step 5's output-order chain (`… → Valuation module → Condensed Source Appendix (Step 6, always last)`), and the Notes.
+
+### Purpose and core rule
+
+The robust catch-all behind the analytical sections: a **condensed rendition of the full press release and full transcript** that preserves every detail and fine point while stripping fluff. **Condensation, not summarization** — compression comes exclusively from deleting filler, never from omitting substance; when in doubt, keep it; the appendix is expected to be the longest section of the report by design.
+
+### What gets cut / what must survive
+
+Cut: operator remarks and call mechanics, pleasantries/congratulations, greetings/sign-offs/hand-off transitions, safe-harbor and non-GAAP boilerplate, "About the company"/IR logistics, verbal filler and within-exchange repetition, and — **for now — the financial statement tables** (narrative content only; may be revisited later). Survive: every number with qualifiers intact ("approximately", "at least", …), every named entity, every substantive claim, load-bearing exact wording (kept verbatim where phrasing is the information), and **non-answers** (declines/deflections recorded explicitly — a dodge is a detail, not fluff).
+
+### Structure and style rules
+
+Three parts, each with a TOC-visible level-2 heading prefixed "Appendix:" so they group at the bottom of the sticky TOC: **Part 1** press release (mirrors its own structure; tables excluded), **Part 2** prepared remarks (per speaker, in order), **Part 3** Q&A (**every exchange, in original call order, numbered** — questions and answers rewritten for concision with analyst/firm attribution, responder labeling, multi-part questions preserved, unanswered parts flagged, follow-ups grouped). Confirmed style rules: **zero analysis** (no interpretation, badges, or editorial framing — the analytical read lives in 3a–3j and the modules) and **no deduplication across parts** (each part is a faithful mirror of its own source; with tables excluded from Part 1, the CFO's recitation is often where the figures get captured). Original ordering preserved within each part.
+
+### Calibration
+
+The keep/cut test — *would a reader of only this appendix lose information through this cut?* — plus compression anchors: condensed Q&A ≈ one-third to one-half of original word count, prepared remarks ≈ half; a part shrunk to a tenth has been summarized, not condensed. Completeness always beats hitting a ratio.
+
+### What did not change
+
+- Steps 0–5, sections 3a–3j, and the module system are unchanged; the appendix appends after everything and replaces nothing.
+- All modules (`modules/*.md`) are unchanged by this entry.
+
+---
+
+## 2026-07-16 — Added TSMC (2330.TT / TSM) company-specific module
+
+Added `modules/tsmc.md` — the skill's first **context-only** module, with an explicit **purpose inversion**: TSMC is Taiwan-listed and excluded from the investable universe, so the module's deliverable is **the industry supply/demand signal set**, not a TSMC verdict. Built for the requested focus: (1) the **current supply/demand balance** (TS1 scorecard: sold-out horizon, utilization, pricing posture, CoWoS gap, customer-prepayment balance-sheet telemetry, inventory), and (2) the **guidance revision ladder** (TS2) — every forward number graded three ways: **vs. the prior quarter's guide, vs. the initial January guide, and vs. the prior-year actual** (FY capex ladder, FY USD revenue-growth ladder, next-Q guide vs. seasonal norm, long-term frames incl. the GM floor and AI-accelerator CAGR). Registered in the SKILL.md routing table (slotted between Spotify and Unity), with the routing row itself flagged context-only.
+
+### Structure (TS-prefixed)
+
+Reporting-structure definitions (NTD/TIFRS vs. USD guidance, monthly-revenue pre-disclosure, node/platform splits, wafer shipments & capacity, capex split, temporary-receipts line) → **TS1** supply/demand balance scorecard (incl. binding-constraint migration check) → **TS2** guidance revision ladder [the core deliverable] → **TS3** GM bridge (extract utilization/pricing from margin; 0.4pp-per-1%-NTD rule; N2/overseas dilution path) → **TS4** demand census (HPC %, AI-accelerator framing w/ definition-drift check, memory-inflation end-demand caveat) → **TS5** supply census (capex split/skew, N5→N3 conversions, N2/A16, CoWoS/SoIC, Arizona cadence) → **TS6** industry read-through matrix mapped to the investable coverage (WFE, packaging materials incl. Nittobo/ABF/glass-bifurcation check, PCB/CCL, optics/CPO via COUPE, power, raw wafer, HBM4 base die → memory modules) → **TS7** language-delta tracker → **TS8** guidance specifics (forward IOMA **derivable** from rev × OpM guide; constant-FX restatement; Q2 retained-earnings-tax quirk) → **TS9** overlay catch-all (FX regime, US expansion politics, force majeure, foundry competition, export controls) → **TS10** signal-synthesis bottom line with mandatory context-only scope line.
+
+### Eight recurring analytical traps encoded
+
+Monthly-revenue pre-disclosure (revenue "beat" is not news — GM/capex/guidance are); NTD-vs-USD and the FX-assumption restatement; GM-bridge conflation; customer-HQ ≠ end-demand geography; "AI accelerator" definition drift; cash-basis capex lumpiness (judge vs. annual budget + H2 skew); systematic guidance conservatism (the revision cadence is the signal, not the initial level); long-term statements as floors/frames to language-diff, not forecasts.
+
+### Cross-module touchpoints
+
+TSMC prints **first** each season — the module frames the cross-feed sequence (TSMC → ASML → Samsung/SK hynix → hyperscalers → Nvidia) and feeds: the **memory-inflation end-demand caveat** into the demand flip-signals of `mu.md`/`skhynix.md`/`samsung.md`; **HBM4 base-die** commentary into `skhynix.md`; ASIC customer-breadth reads into `avgo.md`/`mrvl.md`.
+
+### Seeded baseline (as of 2026-07-16, pre-2Q26 print; runtime verification mandatory)
+
+FY26 capex $52–56B (Jan) → "towards the high end" (Apr); FY26 USD growth "close to 30%" (Jan) → "above 30%" (Apr); Q2'26 guide $39.0–40.2B / GM 65.5–67.5% / OpM 56.5–58.5% @ 31.7 NTD; 1Q26 actuals ($35.9B, GM 66.2%, HPC 61%); Q2'25 comps for forward IOMA; unverified items explicitly flagged (FY25 capex exact actual, Jan'26 AI-CAGR update, GM-floor verbatim, press-sourced wafer-price hikes).
+
+### `SKILL.md` — routing table
+
+```
+| TSMC (context-only — TW exclusion; output = industry supply/demand signals) | 2330.TT / TSM | `modules/tsmc.md` |
+```
+
+
+
+## 2026-06-24 — Added SanDisk (SNDK) company-specific module
+
+Added `modules/sndk.md` — the skill's first **pure-play NAND** maker module, explicitly built on the **MU and SK hynix module templates** (per request) with the same supply/demand DNA, dashboard wiring (per-panel reads → **three flip-signals**), and scope discipline (no cycle-top call, no valuation verdict). SanDisk feeds the **NAND dimension** of the supply/demand dashboard, complementing the three DRAM-led makers (MU, SK hynix, Samsung) and cross-checking the NAND read. Registered SanDisk → `modules/sndk.md` in the SKILL.md routing table (slotted between Samsung and SK hynix). Built in **USD / US GAAP with quantitative guidance**, so on reporting basis it follows the **MU module** rather than the directional Korea names.
+
+### The three structural features that distinguish SanDisk
+
+- **Pure-play NAND (no DRAM, no HBM).** The cleanest large-cap read on the NAND cycle (deeper-cyclical, lower-margin than DRAM, recovering on AI-inference storage). The flip side is undiversified NAND-cycle risk — and the AI angle runs through **enterprise SSD (now) + HBF (later)**, not HBM.
+- **Doesn't wholly own its fabs — the Kioxia "Flash Ventures" JV.** The defining structural section (**SN1**, the SanDisk analog to Samsung's "isolate the memory read"): bits, most capex, and a large share of cost run through the JV at Yokkaichi/Kitakami (extended through 2034 in Jan 2026). Supply is JV-gated (a discipline factor), capex per bit looks structurally lower (shared/financed at the JV), JV economics/yen costs flow into GM, and **Kioxia — which reports separately on the same fabs — is the most direct supply/cost cross-read**.
+- **Repriced via the NBM backlog (the visibility engine).** Five multiyear "New Business Model" supply agreements: **~$42B minimum contractual revenue, >$11B financial guarantees, >1/3 of FY27 bits** (FQ3'26). The LTA analog for a NAND maker, and the structural-lower-cyclicality claim — with the **fixed-vs-variable pricing split** as both the downside protection and the bear case (variable/renewal portions reset if NAND spot falls).
+
+### `modules/sndk.md` — structure (mirrors MU/SK hynix; SN-prefixed)
+
+Reporting-structure definitions → **SN1** the Flash Ventures (Kioxia) JV [the defining structural section] → **SN2** NAND revenue identity (bit × ASP, NAND-only) → **SN3** end-market decomposition (Cloud/Client/Consumer) → **SN4** the AI angle & forward visibility (enterprise SSD + the $42B NBM backlog + HBF optionality) → **SN5** supply posture (capex/JV capacity/BiCS nodes) → **SN6** inventory & days → **SN7** pricing & ASP momentum (with NBM insulation) → **SN8** NAND supply/demand balance & the three flip-signals (dashboard synthesis) → **SN9** China/YMTC & peer cross-check (Kioxia/Micron/SK hynix-Solidigm/Samsung NAND) → **SN10** quantitative guidance specifics (MU-style) → **SN11** scored bottom line. Reference anchors as of FQ3'26 (revenue $5.95B / +251% YoY, non-GAAP GM 78.4%, non-GAAP EPS $23.41, datacenter +233% QoQ to $1.47B; FQ4'26 guide $7.75–8.25B / GM 79–81% / EPS $30–33).
+
+### Cross-module touchpoints
+
+- **HBF** ties to the SK hynix module (the two co-develop High Bandwidth Flash via OCP standardization).
+- **NAND cross-check**: SanDisk is the pure-NAND complement to the NAND segments tracked in the MU module and to SK hynix's Solidigm/eSSD and Samsung's NAND — and **YMTC** is the NAND supply wildcard (the CXMT analog for NAND).
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| SanDisk | SNDK | `modules/sndk.md` |
+```
+
+
+
+## 2026-06-24 — Added Samsung Electronics (005930.KS) company-specific module
+
+Added `modules/samsung.md` — the **third memory-maker module**, completing dashboard coverage of all three makers (MU, SK hynix, Samsung) at the print level. Shares the supply/demand DNA, dashboard wiring (per-panel reads → **three flip-signals**), and scope discipline (no cycle-top call, no valuation verdict) of the MU/SK hynix modules. Registered Samsung → `modules/samsung.md` in the SKILL.md company-specific routing table (slotted between Reddit and SK hynix). Built in KRW / K-IFRS / calendar quarters with directional guidance, like the SK hynix module.
+
+### The defining adaptation — isolating memory from the conglomerate
+
+Unlike the two pure-play memory makers, **Samsung buries memory inside a diversified conglomerate**: memory is one sub-line of the **Device Solutions (DS)** division (alongside loss-making **Foundry** and **System LSI**), and the company also spans mobile (MX), networks, TVs/appliances (VD/DA), display (SDC), and Harman. The module's central, distinctive section is **SE1 — Isolating the Memory Read**: a bridge from consolidated → DS → memory, because **DS operating profit ≠ memory operating profit** (Foundry/LSI drag) and consolidated OP includes everything. Two structural insights are built in: (a) the **internal hedge** — high memory prices lift DS but squeeze the memory-consuming divisions (MX −35% in Q1'26, DA, Harman), so the memory tailwind must be netted; and (b) **memory OP > DS OP** because Foundry loses money / runs seasonal.
+
+### What else differs from the MU and SK hynix modules
+
+- **Two-step reporting:** preliminary "flash" (consolidated revenue + OP only, ~8 days post-quarter) then full divisional results (~late month). SE9 notes the flash is often the larger share-price event and that it lacks the memory detail the module needs.
+- **Earliest to print:** Samsung reports first of the three each quarter (days before SK hynix, weeks before Micron's offset fiscal quarter) — framed throughout as the **opening reference** for the cycle read (SE7/SE8/SE11).
+- **HBM as the *catch-up* story (SE3):** the mirror image of the SK hynix franchise section — Samsung is #2/laggard (HBM ~30% of its memory revenue vs SK hynix >50%), claims first HBM4 mass-production sales for Nvidia Vera Rubin, with the **Samsung-vs-SK hynix "who leads HBM4" adjudication** as a recurring cross-check (SE8).
+- **Conventional > HBM profitability:** captures Samsung's Q1'26 disclosure that **conventional DRAM currently out-earns HBM** (quarterly-negotiated commodity pricing in extreme shortage) — a notable commodity-tightness / wafer-allocation signal for the dashboard, and the reason Samsung's result is *more* commodity-DRAM-levered than SK hynix's.
+- **Capex caveat:** Samsung's record ~₩110T 2026 capex (+128%) spans **memory + foundry (Taylor, TX)** — so SE4 isolates the memory slice and treats it as even more bit-neutral-near-term than peers; Samsung is also flagged as the **swing actor on supply discipline**.
+- **Idiosyncratic catch-all (SE10):** the foundry/Taylor drag, the internal hedge, FX, and the **union profit-share dispute / strike risk** (NSEU demanding ~15% of chip OP).
+
+### `modules/samsung.md` — structure (mirrors the sibling modules; SE-prefixed)
+
+Reporting-structure definitions → **SE1** isolating the memory read (the defining bridge) → **SE2** memory revenue identity (bits × ASP × FX) → **SE3** HBM franchise (the catch-up story) → **SE4** supply posture (memory-vs-foundry capex split, nodes, trade ratio) → **SE5** inventory & days → **SE6** pricing & ASP momentum (commodity-DRAM tell) → **SE7** supply/demand balance & three flip-signals (+ first-mover note) → **SE8** China/CXMT & peer cross-check (SK hynix/Micron + the HBM adjudication) → **SE9** directional guidance + flash → **SE10** Samsung catch-all overlay → **SE11** scored bottom line. Reference anchors as of Q1'26 (consolidated revenue ₩133.9T / OP ₩57.2T / OM 43%; DS OP ₩53.7T ≈ 94% of company OP; Memory sales ₩74.8T; capex ~₩110T; "2027 gap wider than 2026").
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Samsung Electronics | 005930.KS | `modules/samsung.md` |
+```
+
+
+
+## 2026-06-24 — Added SK hynix (000660.KS) company-specific module
+
+Added `modules/skhynix.md` — the **sibling to the MU module** and the skill's second memory-maker module. Same supply/demand DNA and same dashboard integration as MU (pulls the supply / demand / inventory-price reads and the **three flip-signals** straight from the print), adapted for a Korean maker reporting in **KRW under K-IFRS** on **calendar quarters** with **directional rather than quantitative guidance**, and built around **HBM leadership** as the centerpiece. Registered SK hynix → `modules/skhynix.md` in the SKILL.md company-specific routing table (slotted between Reddit and Spotify). Same scope discipline as MU: tracks supply/demand balance, forward visibility, and the flip-signals; does **not** forecast a cycle top or render a valuation verdict.
+
+### What differs from the MU module (the SK hynix-specific adaptations)
+
+- **Currency & accounting:** consolidated **K-IFRS in KRW**. Added an explicit **FX (KRW/USD) layer** to the revenue identity (S1) and a dedicated FX read in the catch-all (S10) — won weakness flatters reported revenue/OP; strength is a headwind independent of price/volume. USD conversions provided on anchors for cross-reads.
+- **Calendar & leading-read role:** FY = calendar; reports ~late Apr/Jul/Oct/Jan-Feb — i.e. **weeks before Micron's offset fiscal quarter**, so the module frames SK hynix as the **early/leading read into the MU print** (and notes Samsung usually prints just before SK hynix). Reflected in S7/S8/S11.
+- **No business units:** reports **DRAM / NAND** only (NAND includes consolidated **Solidigm/eSSD**); the high-value mix (HBM, server DRAM, eSSD) is qualitative — S2 is a commentary-sourced mix read rather than a BU table.
+- **Guidance style (the big one):** SK hynix gives **directional/annual** guidance (annual bit-growth, capex direction, qualitative pricing outlook, HBM-demand commentary) — **no** next-Q revenue/EPS range. S9 adapts core 3e accordingly and flags that a quantitative **forward IOMA usually isn't computable** (build a directional read instead); trailing IOMA remains computable and regime-dependent.
+- **HBM as the centerpiece (S3):** more central than at MU — #1 share (~57–59% in 2025, >50% target 2026), anchor-Nvidia supplier, the **"HBM demand exceeds capacity for the next three years"** line as the forward-visibility anchor, HBM4 (Vera Rubin) / HBM4E (samples H2'26, MP 2027), and **Samsung HBM4 qualification into Nvidia as the central franchise risk**.
+- **Company-flagged 2nd-derivative:** S6 captures SK hynix's own forward pricing language ("favorable conditions continue" but "**rate of increase may slow**") — distinguishing decelerating from declining.
+- **Idiosyncratic catch-all items (S10):** FX; the **profit-sharing (PS) bonus at ~10% of operating profit** (multi-trillion-won, OP-scaling cost); **US ADR listing (2026)**; **US "AI Co." (~$10B)** and **Indiana fab (~$3.87B)**; **HBF** (Sandisk/OCP); **Solidigm** integration; net-cash swing and SK Group related-party items.
+
+### `modules/skhynix.md` — structure (mirrors MU's M0–M11)
+
+Reporting-structure definitions table → **S1** revenue identity (bits × ASP × FX) → **S2** product-mix decomposition (HBM/server DRAM/eSSD vs conventional) → **S3** HBM franchise & visibility (centerpiece) → **S4** supply posture (capex, 1c-nm/321L nodes, M15X/Yongin/Indiana fabs, trade ratio) → **S5** inventory & days → **S6** pricing & ASP momentum → **S7** supply/demand balance & the three flip-signals (dashboard synthesis + leading-read note) → **S8** China/CXMT & peer cross-check (Micron/Samsung) → **S9** directional guidance specifics → **S10** SK hynix catch-all overlay → **S11** scored bottom line. Reference anchors as of Q1'26 (revenue ₩52.58T/~$35.5B, 72% OM, DRAM ASP +mid-60% QoQ, net cash ₩35T).
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| SK hynix | 000660.KS | `modules/skhynix.md` |
+```
+
+
+
+## 2026-06-24 — Added Micron Technology (MU) company-specific module
+
+Added `modules/mu.md` — the skill's first **memory-maker** module, and the first built to **operationalize an external monitoring framework**: it pulls the supply read, demand read, inventory/price read, and the **three flip-signals** from Yi's DRAM/NAND supercycle supply/demand dashboard directly out of Micron's quarterly disclosures, so every MU print is a primary-source refresh of that dashboard. Registered MU → `modules/mu.md` in the SKILL.md company-specific routing table (slotted alphabetically between Meta and Molina).
+
+### Scope discipline (inherited from the dashboard)
+
+The module deliberately tracks **supply/demand balance, forward visibility, and what would flip the undersupply call** — it does **not** forecast a cycle top/inning and does **not** render a valuation verdict (valuation metrics are captured as data for `valuation.md`; the buy/sell judgment is left to the reader). This mirrors the two explicit constraints the user placed on the dashboard.
+
+### `modules/mu.md` — structure
+
+Modeled on the AVGO/MRVL semiconductor pattern (HTML tables, durable framings with rotating specifics, reference anchors "as of FQ2'26"), but organized around the **memory cycle as the thesis** and four market-segment BUs (CMBU/CDBU/MCBU/AEBU, the FY26 reorg replacing CNBU/MBU/EBU/SBU).
+
+- **Reporting-structure definitions** — fiscal calendar (FY ends ~end-Aug; FQ runs ~1 month ahead of calendar; MU prints *after* the Korea names' calendar quarter), the four BUs, DRAM/NAND, bit/ASP, HBM, nodes (1γ DRAM, G9 NAND), non-GAAP (underutilization/LCM). Four named analytical traps: blended-ASP-vs-mix, inverted-P/E, bit-shipment timing, GAAP vs non-GAAP.
+- **M1 — memory revenue identity:** bits × ASP for DRAM & NAND with the `Rev(t)≈Rev(t−1)×(1+Δbits)×(1+ΔASP)` reconciliation; the price-vs-mix decomposition.
+- **M2 — BU decomposition:** CMBU/CDBU/MCBU/AEBU revenue/GM/OM with CMBU+CDBU flagged as the AI/datacenter engine (anchors: CMBU $7.7B/GM74%, CDBU $5.7B/GM74%, MCBU $7.7B/GM79%, total $23.86B). Central read inverts AVGO's: datacenter mix is margin-**accretive** for MU.
+- **M3 — HBM franchise & AI mix (demand-visibility panel):** HBM revenue/share, LTA forward coverage (entire CY2026 under price+volume agreements) as the headline visibility metric, HBM3E 12-hi / HBM4 (Vera Rubin) qualification, content-per-accelerator, server+HBM>50% mix shift.
+- **M4 — supply posture (supply panel):** bit-supply guide vs demand, capex (~$13.5B FY26) with the bit-neutral-near-term frame, fab timing (Idaho '27 / NY '28 / Japan '28), node migration, the ~3:1 HBM wafer trade ratio, HBM stacking-yield (Rubin Ultra 12-hi-not-16-hi) tightener.
+- **M5 — inventory & days (inventory panel):** Micron DIO + channel/customer DOI (lean 2–4 wks vs 13–17 a year ago), the >8–10 wk build as the inventory flip-signal.
+- **M6 — pricing & ASP momentum (price panel):** the 2nd-derivative, with the consumer-led-vs-server/HBM divergence qualifier; spot/DXI/contract cross-check.
+- **M7 — supply/demand balance & the three flip-signals (dashboard synthesis):** the payoff table — supply / demand / inventory-price flip-signals, each with arm-conditions and a this-quarter read, output as a plain "N of 3 armed" plus the deficit-direction line that feeds the dashboard.
+- **M8 — China/CXMT & Korea cross-check:** the reframed CXMT view (pricing within 5–10% of leaders, not undercutting; ~350kwspm near-#3; govt HBM pivot capped by ~25% yields) plus the SK Hynix/Samsung leading cross-read, in the spirit of AVGO's MRVL cross-check.
+- **M9 — guidance specifics:** MU guides next-Q only as ranges (rev, non-GAAP GM%, opex, EPS; periodic FY capex); anchors FQ3'26 ($33.5B±0.75, GM ~81%, EPS $19.15±0.40); forward-IOMA note flags memory IOMA as **regime-dependent, not a fixed band** (contrast AVGO's 65–75%); beat-and-raise quality keyed to the GM% guide and the "tight beyond CY2026" line, not the revenue beat.
+- **M10 — catch-all overlay:** HBM LTAs/customer concentration, China/export controls, the Crucial consumer exit (Dec 2025) perimeter effect, CHIPS/fab subsidies & construction milestones, capex WFE-vs-construction split, node/yield, underutilization/LCM, capital return, the flagged FY27 R&D step-up.
+- **M11 — scored bottom line:** five-pillar assessment framed as supply/demand & visibility (not cycle position), ending by stating whether the print **extended or compressed forward visibility** and **widened or narrowed the deficit**, and explicitly handing the valuation/stock call to the reader.
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Micron Technology | MU | `modules/mu.md` |
+```
+
+
+
+## 2026-06-18 — Added Molina Healthcare (MOH) company-specific module
+
+Added `modules/moh.md` — the skill's first managed-care / health-insurer module, and the first **pure-play government-sponsored MCO**. Built self-contained (no separate managed-care industry module yet) at the user's request, and organized around a single idea: **every quarter is a referendum on management's FY2029 plan** ($25 adjusted EPS base case, $30 upside at a 3% pretax margin, high-teens downside), as laid out at the **May 8, 2026 Investor Day**. Registered MOH → `modules/moh.md` in the SKILL.md company-specific routing table (slotted after Meta).
+
+### `modules/moh.md` — structure
+
+A rate-taker MCO whose entire thesis is the **Medicaid rate ↔ cost-trend rebalancing** carrying EPS from the 2026 trough (~$5, vs. a $22.65 2024 peak and $11.03 in 2025) back to $25 by 2029. The module pairs the metrics MCO analysts actually watch with a quarter-by-quarter re-underwrite of the FY29 bridge.
+
+- **Segment KPIs** (MOH1–MOH3): premium/membership/PMPM by segment (Medicaid / Medicare-duals / Marketplace), **MCR by segment** vs. guide and the FY29 path (consolidated 92.6%→91.5%, Medicaid 92.9%→92.0%), and a **medical-cost-trend decomposition** (core ~5% vs. acuity; GLP-1/behavioral/up-coding watch).
+- **Reserve quality & MCR integrity** (MOH4, add-on): days-in-claims-payable, **prior-period development**, IBNR — the quality-of-earnings firewall that flags whether a beat is real or reserve-borrowed (esp. Marketplace risk-adjustment true-ups).
+- **Rate ↔ trend spread tracker** (MOH5): the exogenous FY29 swing variable — Medicaid rate updates vs. trend, the +90 bps cumulative the base case needs (vs. the ~300 bps the market is underfunded), and the 2-year-lagged actuarial-baseline mechanic that should strengthen 2027 rates.
+- **Membership & acuity bridge** (MOH6): OBBB attrition (2–3%/yr plan vs. the Q1-26 jump to ~6% same-store in CA/IL/NY/TX) with the acuity-mix emphasis.
+- **Embedded earnings roll-forward** (MOH7): the ~$9/share bucket (~$4.50 "known to harvest" in 2027 — Florida CMS drag reversal, MAPD exit, G&A leverage).
+- **FY2029 Long-Term Target Tracker** (MOH8, the centerpiece): the $5→$25 EPS bridge (~64% self-help / ~36% rate-dependent), a **swing-variable R/A/G scorecard** with explicit overshoot/undershoot triggers, and a three-point **scenario band** (high-teens / $25 / $30). Includes the normalization caveat that the depressed $5 base overstates the climb (normalized power ~$9–10).
+- **Pipeline & policy** (MOH9–MOH10): RFP/M&A tracker (33% modeled win rate vs. 80% history; $14B retained book reprocurement risk; $4B M&A) and the OBBB/ACA timing-collision (work requirements Jan-2027, provider-tax phasedown Oct-2027, enhanced subsidies expired end-2025).
+- **Capital, corridors, peers** (MOH11–MOH13, add-ons): parent cash / RBC (311% vs. 300% policy) / buyback-as-maintenance / M&A firepower; **risk-corridor proximity** (intra-year protection vs. upside cap as MCRs recover); and a **peer read-across** (Centene, Elevance, UNH, CVS) given rates are set on the market average.
+- **Guidance specifics, catch-all overlay, scored bottom line** (MOH14–MOH16): full-year-guider mechanics + beat-and-hold house style + forward-IOMA caveat (margin-driven, not revenue-leverage-driven); a slim MOH catch-all overlay (state rate actions, Florida CMS concentration, MAPD impairments, PDR/risk-adjustment true-ups, leadership, excluded-AI upside); and a seven-question bottom line that ends by rendering an explicit FY29 scenario verdict and conservatism read.
+- **Dilution notes + source-attribution discipline** footer, consistent with the AFRM/CVNA modules.
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Molina Healthcare | MOH | `modules/moh.md` |
+```
+
+## 2026-06-04 — Added Broadcom (AVGO) company-specific module
+
+Added `modules/avgo.md` — company-specific module for Broadcom, the second semiconductor module in the skill (after MRVL). Registered AVGO → `modules/avgo.md` in the SKILL.md company-specific modules routing table (slotted alphabetically between AT&T and Carvana).
+
+### `modules/avgo.md` — structure
+
+Modeled on the MRVL semiconductor pattern (HTML tables, durable framings with rotating specifics anchored "as of Q2 FY26"). The defining structural difference from MRVL: Broadcom reports only **two formal segments** (Semiconductor Solutions, Infrastructure Software) while the market trades on a finer decomposition disclosed only in prepared remarks — so the module is built around transcript-sourced decompositions rather than reported segment tables.
+
+- **AI vs non-AI semiconductor decomposition** (B1): the core user-requested frame. Per-quarter table splitting Semiconductor Solutions into AI semiconductor revenue (disclosed $) and non-AI (derived residual), alongside software, each with YoY/QoQ/% of total/next-Q guide. Paired margin table (segment GM/OM from call commentary) with the central read: consolidated GM down + segment margins stable/up = mix math, not margin erosion — management explicitly instructs modeling segments separately.
+- **Networking vs custom XPU/ASIC inside AI** (B2): the second user-requested frame. Networking is typically disclosed as % of AI revenue with XPU as residual; module instructs deriving dollars before drawing conclusions. Anchored benchmark: networking ~40% of AI in Q2 FY26, management steady-state framing ~30%. Reads cover margin mix inside AI, the two networking demand pools (XPU-attached vs third-party GPU clusters / Ethernet-vs-InfiniBand share), product-cycle markers (Tomahawk/Jericho/CPO/SerDes), and XPU content-per-generation trajectory.
+- **Custom AI customer & gigawatt commitment tracker** (B3): per-customer baseline table (Google TPU LT agreement, Meta MTIA 3GW/2028, Anthropic 1GW+5GW, OpenAI 10GW/2029, two unnamed with $6B POs) plus aggregate demand metrics (quarterly AI bookings, backlog, visibility horizon, GW-per-year plan, revenue-per-GW framing). Key reads: GW × $/GW cross-check against the FY guides; bookings >> shipments = lead-time ordering, not incremental near-term demand; a previously-cited number quietly not refreshed is itself signal.
+- **AI guidance ladder** (B4): rolling table of FY-level AI revenue framings (FY26 ~$56B, FY27 >$100B, FY28 qualitative) with quarter-over-quarter diffing of exact language (raised/reiterated/softened). Reads include decomposing every FY guide into the implied unguided quarter (where expectation gaps hide), reiteration-vs-positioning dynamics, and language-gradient tracking.
+- **Infrastructure Software / VMware** (B5): ARR as trend vs lumpy quarterly revenue (renewal cohorts), perpetual→subscription conversion end-game (~late 2026) and post-conversion terminal growth framing, VCF release cadence and the AI-accelerates-VMware claim to test quarterly, margin-harvest plateau watch, licensing-friction crossover from the catch-all.
+- **XPU financing platform watch** (B6): new structural item from Q2 FY26 — Apollo/Blackstone-led vehicle (>20GW through 2028, $35B first tranche) financing frontier-lab compute built on Broadcom silicon. Tracks tranches, any Broadcom-side commitments/guarantees, platform-attributable revenue, and frames the bull (TAM unlock) vs bear (vendor-financing demand circularity) read; 10-Q commitments/VIE language flagged as the real disclosure venue.
+- **Supply chain & capacity** (B7): inventory-days builds as deliberate pre-ramp positioning (with the build-vs-forward-ramp proportionality check), supply-security horizon tracking, wafer/HBM/packaging and foundry-diversity commentary, the power/shell-vs-silicon gating question, and a DSO companion read for hyperscaler-concentration receivables stretch.
+- **MRVL cross-check** (B8): reciprocal of mrvl.md V8 (MRVL reports ~1 week before AVGO). Four contested territories (1.6T optical DSP share, custom ASIC program ownership, AI networking growth rates, coherent/DCI white space) with instructions to adjudicate the prior week's MRVL claims on AVGO's print and keep a running score of whose share narratives survive.
+- **Guidance specifics** (B9): Broadcom guides point estimates only — next-Q revenue $, non-GAAP operating margin % of revenue (new in FY26; enables forward IOMA directly), adjusted EBITDA %, segment $, AI revenue $, FY tax rate, non-GAAP diluted shares. EPS/FCF/capex/FY-consolidated not guided; module shows the derived-EPS recipe. AVGO forward-IOMA healthy zone framed at 65–75% with the mix-shift caveat (forward modestly below trailing is the expected shape, <60% is the escalation threshold). Beat-and-raise quality: 1–3% revenue beats are the floor; the AI guide vs whisper and the B4 ladder are what move the stock. Dividend set annually at the Q1 (December) print.
+- **AVGO-specific catch-all overlay** (B10): Apple wireless concentration and insourcing risk, China/export controls on XPU shipments, M&A appetite (serial acquirer with leverage back under 1x), VMware licensing friction/litigation, executive transitions (Spears→Tiner CFO handoff June 2026; Hock Tan succession), VMware-era debt refinancing, equity-settlement mechanics change (FY26 dropped withholding-tax repurchases), and accounting-perimeter changes (AI-revenue definition, platform-related revenue recognition).
+- **Five-pillar bottom line** (B11): AI decomposition → customer/GW commitments → AI ladder → software → leverage/capital+platform, with explicit flags for AI-definition perimeter changes, single-customer narrative shifts, MRVL cross-check verdicts, and fundamentals-vs-positioning stock reactions.
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Broadcom | AVGO | `modules/avgo.md` |
+```
+
+### What did not change
+
+- Core SKILL.md workflow (Steps 1–5) and section structure (3a–3j) are unchanged.
+- All other modules (`modules/*.md`) are unchanged.
+- Routing logic is unchanged — AVGO slots into the existing company-specific module slot.
+
+---
+
+## 2026-05-27 — Added Marvell Technology (MRVL) company-specific module
+
+Added `modules/mrvl.md` — a new company-specific module for Marvell Technology, the first semiconductor module in the skill. Registered MRVL → `modules/mrvl.md` in the SKILL.md company-specific modules routing table (slotted alphabetically between META and RBLX).
+
+### `modules/mrvl.md` — structure
+
+Modeled on the consumer-internet pattern established in META (HTML tables for readability, durable framings with rotating specifics, no hardcoded product names where avoidable). META is the closest structural analog because the company has a single dominant profit-pool segment (FoA for META, Data Center for MRVL) with multiple sub-engines inside that segment, plus several smaller secondary segments that materially affect consolidated optics. Key adaptations away from the META template reflect MRVL's semiconductor cyclicality and the more product-mix-driven margin debate:
+
+- **Sub-segment decomposition inside the dominant segment** (V1, V2): rather than one ad-decomposition table, the Data Center segment is decomposed into (a) optical/interconnect franchise tracking speed nodes (800G, 1.6T, 2.4T coherent-lite, DCI) and (b) custom ASIC ramp tracking program-by-program (Trainium-class, Maia-class, third hyperscaler). Each sub-engine has its own competitive dynamics and margin profile, so they are treated as distinct franchises within the dominant segment.
+- **Five end-market segment frame** (V3): MRVL formally reports five end markets (Data Center, Carrier Infrastructure, Enterprise Networking, Consumer, Auto/Industrial). The non-DC segments are cyclically depressed and in recovery; the trough-recovery shape of these segments is its own thesis input separate from the DC growth story. Includes the implied DC-ex-storage decomposition framing to surface how the legacy storage drag affects the headline DC growth read.
+- **Gross-margin bridge under mix shift** (V4): the central margin debate is custom-ASIC dilution vs. optical accretion, layered over a slow secular drag from storage/consumer mix decline. Section explicitly frames flat-to-down GM as the consensus base case (so the GM print should not be misread as a negative surprise) and treats GM upside as the rarer/more positive outcome.
+- **Semiconductor cyclical discipline** (V5): inventory days, book-to-bill, lead time direction, channel inventory commentary. Standard semis cyclical reads, applied with the explicit caveat that for the DC optical line the bottleneck is upstream (lasers, optical components at module partners), not Marvell-internal, so the cyclical signals behave differently for DC vs. non-DC segments.
+- **R&D and operating leverage** (V6): MRVL runs high R&D intensity with tape-out-driven quarterly spikiness. IOMA framing notes that MRVL's historical IOMA is 40–60% in revenue-growth periods, and explicitly cross-references custom-ASIC mix dilution as the lever that compresses forward IOMA — preventing misreads where lower forward IOMA gets flagged as a margin issue when it's really a mix issue.
+- **Capital allocation + storage decline tracking** (V7): captures buyback − SBC spread, net per-share return, share-count direction, Inphi-acquisition-related debt dynamics. Bundles in a separate "storage decline tracking" overlay flagging that storage revenue sits inside multiple reported segments and can mask DC-ex-storage growth.
+- **Broadcom (AVGO) cross-check** (V8): a dedicated section setting up the post-print revalidation when AVGO reports approximately one week after MRVL. Provides a four-row table mapping MRVL claim categories (1.6T share, custom ASIC, AI networking TAM, DCI/coherent) to what AVGO would have to say to confirm vs. contradict each. Output instruction explicitly tells the analyst to flag the claims that depend on AVGO validation in the MRVL writeup.
+- **Guidance specifics with the sequential-only convention** (V9): MRVL guides only the next quarter in absolute terms; the FY guidance is given as directional segment growth rates (e.g., "DC +40% YoY in FY27"). Module explicitly tells the analyst to treat changes in the FY directional segment growth guide as the cleanest "raise" signal, even when absolute $ FY guidance is absent. Beat-and-raise quality framing notes that MRVL has historically beaten by ~1% — so the beat itself is the floor, not the win.
+- **MRVL-specific catch-all overlay** (V10): slim overlay sitting between Guidance (V9) and Bottom Line (V11), modeled on META's M9. Acknowledges that core 3j handles generic miscellaneous items and lists MRVL-specific topics to explicitly scan for during the transcript walk: China and tariff exposure, customer concentration disclosures, tape-out and node-transition milestones, HBM/advanced-memory interconnect roadmap, Teralynx switch silicon competitive positioning, strategic M&A and divestitures, executive transitions, and a "anything material from Q&A not already captured" bucket (Marvell uses Q&A more than most for softer / directional commentary).
+- **Six-pillar bottom line** (V11): optical/DSP → custom ASIC → five-segment recovery → gross margin → capital allocation → AVGO cross-check setup. Explicit instruction to flag whether the beat source was optical (high quality) vs. custom ASIC (more episodic), and to flag tonal shifts in the FY directional segment growth guide as the highest-magnitude single signal.
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Marvell Technology | MRVL | `modules/mrvl.md` |
+```
+
+### What did not change
+
+- Core SKILL.md workflow (Steps 1–5) and section structure (3a–3j) are unchanged.
+- All other modules (`modules/*.md`) are unchanged.
+- Routing logic is unchanged — MRVL slots into the existing company-specific module slot.
+
+---
+
+## 2026-05-05 — Added Duolingo (DUOL) company-specific module
+
+Added `modules/duol.md` — a new company-specific module for Duolingo. Registered DUOL → `modules/duol.md` in the SKILL.md company-specific modules routing table (slotted alphabetically between CVNA and META).
+
+### `modules/duol.md` — structure
+
+Modeled on the consumer-internet pattern established in RBLX / RDDT / META (HTML tables for readability, durable framings with rotating specifics, no hardcoded product names where avoidable). RBLX is the closest structural analog given the shared bookings-vs-revenue deferred-revenue dynamic, app-store fee mechanics, DAU as the headline engagement metric, and SBC dilution debate. Key adaptations away from the RBLX template reflect DUOL's subscription-led monetization vs RBLX's transaction-led Robux economy:
+
+- **Subscriber-led monetization decomposition** (D2): bookings growth attributed across **Paid Subscriber growth (volume) × ARPPU growth (price/mix)**, not RBLX's ABPDAU framing. Tier-mix shift (entry premium / AI-led premium / family) is treated as the primary ARPPU swing factor with explicit guidance to refer to tiers by positioning rather than current product names.
+- **Four-rail revenue split** (D4): subscription / advertising / Duolingo English Test / in-app purchases, each with its own quarterly read. RDDT's two-rail (advertising + other) split was the reference structure.
+- **AI-first cost transition** (D5): unique to DUOL among current modules. Captures both sides — AI as a margin tailwind (content production cost reduction, R&D headcount discipline) and as a margin headwind (premium-tier inference costs scaling with users). Subscription gross margin direction is flagged as the cleanest aggregate read.
+- **Channel-mix lever** (D5): direct-to-web vs app-store payment-channel mix is treated as a structural margin driver, given the post-regulatory-and-product changes opening up direct payment paths and the Apple Small Business / post-year-1 take-rate dynamics.
+- **Marketing efficiency as a thesis pillar** (D5): DUOL's structurally low marketing-as-%-of-revenue (vs consumer-app peers) is treated as a tracked thesis pillar, with a step-up that doesn't translate to DAU/MAU acceleration explicitly flagged as a yellow flag.
+- **Deferred-revenue framing tightened** (Bookings vs Revenue note): the deferral window is bounded by subscription term (≤12 months) rather than RBLX's ~25-month estimated paying-user life, so the bookings-vs-revenue gap closes within roughly a year of any growth flatten — explicitly contrasted with RBLX to prevent over-reading the gap.
+- **DUOL-specific catch-all overlay** (D10): slim overlay sitting between Guidance (D9) and Bottom Line (D11), modeled on META's M9. Acknowledges that core 3j handles generic miscellaneous items and lists DUOL-specific topics to explicitly scan for during the transcript walk: app-store policy / rate / channel-mix changes, AI model pricing and sourcing inflection, DET institutional acceptance and competitor actions, general-purpose AI tutor competitive emergence, founder/CEO strategic framing shifts, and engagement-mechanic product changes. Includes an explicit instruction to walk the full transcript (prepared remarks AND Q&A) and a fallback "other transcript items" bucket so no material discussion gets dropped.
+- **Five-pillar bottom line** (D11): engagement → paid penetration → ARPPU expansion → operating leverage → per-share value creation, mirroring RBLX's four-pillar structure but with the volume×price subscription decomposition split into two distinct pillars.
+
+### `SKILL.md` — routing table
+
+Added one row to the company-specific modules table:
+
+```
+| Duolingo | DUOL | `modules/duol.md` |
+```
+
+### What did not change
+
+- Core SKILL.md workflow (Steps 1–5) and section structure (3a–3j) are unchanged.
+- All other modules (`modules/*.md`) are unchanged.
+- Routing logic is unchanged — DUOL slots into the existing company-specific module slot.
+
+---
+
+## 2026-05-02 — PDF deliverable saved inside per-ticker folder
+
+Updated the **Output Format** section of `SKILL.md` so the final deliverable is a `.pdf` file saved into the **company's own subfolder** within the user's workspace (e.g. `<workspace>/GOOG/GOOG_Q1_2026_Earnings_Analysis.pdf`), not at the workspace root. The markdown intermediate also belongs in the same per-ticker folder.
+
+### Why
+
+User feedback: prior runs produced `.md` files at the workspace root, which (a) didn't render natively for sharing, and (b) cluttered the workspace and separated the analysis from its source documents. The new convention keeps each company's analysis next to its press release and transcript inside that company's folder.
+
+### What changed in `SKILL.md`
+
+- New top-line statement: **"Deliverable: PDF file, saved inside the company's own folder."**
+- New step "Identify the per-ticker folder" — guides locating or creating `<workspace>/<TICKER>/` before authoring.
+- Pandoc command updated to read input from and write output to `<workspace>/<TICKER>/...` paths.
+- Naming convention specified: `<TICKER>_<PERIOD>_Earnings_Analysis.pdf` (e.g. `GOOG_Q1_2026_Earnings_Analysis.pdf`).
+- `computer://` share link must point at the PDF inside the per-ticker folder.
+- Pre-conversion emoji-stripping guidance retained (🟢🟡🔴 → `[+]` / `[~]` / `[-]` or `Beat` / `In-line` / `Miss`) since xelatex with DejaVu cannot render colored-circle emoji.
+
+### What did not change
+
+- All section structure (3a–3j, modules, scorecard, IOMA framing) is unchanged.
+- All modules (`modules/*.md`) are unchanged.
+- The intermediate markdown is still useful as a working file and lives alongside the PDF in the per-ticker folder.
+
+---
+
+Session date: 2026-05-02
+
+## Latest update — Shared Cloud / Hyperscaler module + new module category
+
+Refactored the cloud-segment analysis out of `googl.md` into a shared `modules/cloud.md` module so it can be reused for future hyperscaler modules (AWS, Azure / Microsoft Intelligent Cloud, OCI / Oracle, and others). Introduced a new module category — **business-segment modules** — to handle this pattern of cross-company shared analytical structures that aren't industry-wide and aren't universal.
+
+### `modules/cloud.md` — NEW shared module
+
+Covers the durable hyperscaler analytical structure with seven sections:
+
+- **C-1. Cloud Revenue Trajectory** — absolute revenue, YoY and CC growth, sub-line decomposition (infrastructure / platform vs SaaS / productivity), peer-comparison reads, demand-environment commentary
+- **C-2. Cloud Operating Margin Trajectory** — operating income / margin / IOMA, multi-year transition framing from losses to profitability, useful-life adjustment as a recurring lever to flag
+- **C-3. Backlog (RPO / Equivalent)** — backlog vs revenue growth comparison, weighted-average duration, AI-era contract-lengthening caveat, mega-deal-vs-organic disambiguation
+- **C-4. Capacity-vs-Demand Framing** — the critical AI-cycle interpretive lens, with a how-to-interpret table for each framing state (capacity-constrained / demand-constrained / tonal shift)
+- **C-5. Capex Linkage to Cloud** — capex / cloud revenue intensity ratio, visible-cloud-returns cross-check across C-1, C-2, capex
+- **C-6. AI Services Contribution Framing** — captures whatever AI-services framing is given (run-rate / contribution to growth / qualitative), training vs inference mix
+- **C-7. Cloud-Segment Bottom Line** — six-pillar synthesis to feed into the company-specific overall Bottom Line
+
+The module is **not** loaded universally — it's loaded only when a company-specific module references it. The company module is responsible for adapting the framings to its specific peer set, sub-line names, and disclosure conventions.
+
+### `modules/googl.md` — A5 refactored
+
+A5 ("Google Cloud — Revenue, Margin, and Backlog") was replaced with a slim GOOGL-specific overlay ("Google Cloud — Apply Shared Cloud Module") that:
+
+1. **References `modules/cloud.md`** for the durable framework (revenue, margin, backlog, capacity-vs-demand, capex linkage, AI contribution, segment bottom line)
+2. **Adds GOOGL-specific overlays** that don't generalize: peer set for revenue comparison (AWS, Azure as the two benchmarks), sub-line decomposition naming (GCP vs Workspace), the GCP-specific narrative arc (sustained losses → operating profitability transition), and the note that capacity-constrained framing has been particularly active at GCP
+
+A5 is now ~22 lines (down from ~48 lines), with the duplicated framework content living in the shared module instead.
+
+### `SKILL.md` — new routing category
+
+Added a **"Business-segment modules"** section to the routing table, alongside industry / company-specific / universal modules. The current table has one row (Cloud / Hyperscaler) referenced by `googl.md`; future hyperscaler modules will trigger it as well.
+
+Updated the routing logic to a 5-step sequence (was 4-step):
+1. Always load `valuation.md`
+2. Check for company-specific module
+3. If no company module, check for industry module
+4. **NEW:** If a loaded module references a business-segment module, load that too
+5. If neither company nor industry applies, complete core analysis only
+
+### Design principle
+
+Business-segment modules sit between industry-wide modules (which apply to every company in an industry, e.g. all telecoms) and company-specific modules. They cover **analytical structures shared across companies that are otherwise in different industries** — Cloud is shared by Alphabet (a consumer-internet company), Amazon (an e-commerce + cloud company), Microsoft (a productivity-software + cloud company), and Oracle (an enterprise-database + cloud company). None of these companies' industry classifications would naturally trigger a shared cloud module, but they all share the same cloud-segment analytical structure.
+
+This pattern is reusable for other future cross-industry segments — e.g., consumer-financial-services (subprime auto, BNPL), enterprise-software-recurring-revenue, or any other shared business-segment structure that emerges across companies.
+
+---
+
+## Prior update — Alphabet (GOOGL/GOOG) module added
+
+Added `modules/googl.md` — a new company-specific module for Alphabet. Registered GOOGL/GOOG → `modules/googl.md` in the SKILL.md company-specific modules routing table. Now 6 company modules: Alphabet, AT&T, Carvana, Meta, Roblox, Reddit.
+
+### Structural differences from prior consumer-internet modules
+
+Alphabet is fundamentally a **multi-segment conglomerate** rather than a single-platform monetization-and-engagement company. The module structure reflects this — segment-level decomposition is the primary lens, not engagement metrics. Specific design differences from the META/RBLX/RDDT pattern:
+
+- **No engagement-metrics section** at the top — Alphabet does not disclose comparable DAU/MAP-equivalent metrics for Search or YouTube. Engagement context is captured embedded within A2 (Search) and A3 (YouTube) rather than as a standalone section.
+- **No volume × price ad decomposition** — Alphabet does not give the equivalent of META's impressions × price-per-ad disclosure for Search. The Search analysis (A2) is therefore necessarily more inferential, framed around growth-rate trajectory and management commentary rather than mechanical decomposition.
+- **The Cloud segment gets a dedicated section (A5)** — including RPO backlog, capacity-vs-demand framing, and IOMA. This is structurally more like analyzing AWS / Azure than analyzing an ad platform; no consumer-internet module previously needed this.
+- **The AI-substitution debate gets its own section (A2)** — uniquely two-sided at Alphabet: AI integration **into** Search (defensive franchise preservation) vs. LLM substitution **away from** Search (offensive risk). The framing is structural; specific products are not named.
+- **Guidance practice differs materially** — Alphabet doesn't give explicit revenue / EPS ranges. A9 reflects the qualitative directional commentary practice and notes that standard forward IOMA is generally not computable from formal guidance; trailing segment-level IOMA is the more reliable forward read.
+
+### Module structure
+
+- **Alphabet Context** — five-pillar thesis backdrop covering Search durability through AI substitution, YouTube, Cloud, AI capex, and capital return discipline
+- **Reporting Structure — Critical Definitions** — sub-line definitions (Search & other / YouTube ads / Network / Subs+Platforms+Devices), TAC, RPO, Other Bets
+- **A1. Google Services — Revenue Decomposition** — four-sub-line table with reads on Search acceleration, YouTube relative growth, Network structural decline, and Subscriptions mix
+- **A2. Search — The AI Substitution Debate** — the central thesis question, framed structurally without anchoring on specific AI products. Includes the Search growth-rate scoreboard reads
+- **A3. YouTube — The Dual-Revenue Engine** — captures both YouTube ads (in Services) and YouTube subscriptions (in Subs+Platforms+Devices), CTV and short-form video framing without product names
+- **A4. Google Services Operating Margin** — Services-only IOMA as the cleanest operating-leverage read; TAC trajectory framing
+- **A5. Google Cloud — Revenue, Margin, and Backlog** — peer-comparison growth, operating margin transition, RPO dynamics, capacity-vs-demand framing
+- **A6. Other Bets — Trajectory and Waymo Visibility** — Waymo as the emerging materiality watch within the segment
+- **A7. Capex and AI Infrastructure Investment** — capex/revenue ratio, D&A trajectory and useful-life adjustments, visible-AI-returns cross-check across A2/A5/A4
+- **A8. Capital Structure and Capital Return** — buyback-vs-SBC math, dividend trajectory, debt issuance, dual-class share structure noted for completeness
+- **A9. Guidance Specifics** — reflects Alphabet's qualitative-only guidance practice; tonal-shift watch list
+- **A10. Alphabet-Specific Overlay for the Catch-All** — five GOOGL-specific scan items: DOJ Search remedy and US antitrust, EU DMA, discrete one-time items (equity-investment gains/losses, useful-life adjustments, EU fines, restructuring), distribution-deal disclosures, Waymo commercialization milestones beyond A6
+- **A11. Alphabet-Specific Bottom Line** — five-pillar synthesis tied to A1–A8 evidence sources
+
+### Anti-hardcoding discipline applied
+
+Same principle as prior modules — durable framings persist, specific products and features rotate. GOOGL module avoids naming:
+- Specific AI products, model names, or chip vendors (TPU generations, Gemini, etc.)
+- Specific Cloud product names or partner deals
+- Specific YouTube product names beyond the disclosed reportable structure
+- Specific antitrust matter case names (DOJ Search remedy is named because it's the structural framing; specific motion or appeal names are not)
+- Specific Waymo metro names or fleet partners
+
+The framings these slot into (AI integration into Search vs LLM substitution, Cloud capacity-vs-demand, Waymo commercialization milestones) are the durable structure; the analyst captures rotating specifics from each quarter's disclosures.
+
+---
+
+## Prior update — Meta (META) module added
+
+Added `modules/meta.md` — a new company-specific module for Meta Platforms, applying the consumer-internet / ad-platform pattern established in the RBLX and RDDT modules. Registered META → `modules/meta.md` in the SKILL.md company-specific modules routing table.
+
+### `modules/meta.md` — structure
+
+Following the RBLX/RDDT pattern (durable framings with rotating specifics, no hardcoded product names, HTML tables for readability, slim catch-all overlay since core 3j now handles generics):
+
+- **Meta Context** — five-pillar thesis backdrop spanning Family of Apps, ad decomposition, FoA margin discipline, Reality Labs, and AI capex / capital return
+- **Meta Reporting Structure — Critical Definitions** — Family DAP, Family MAP, ARPP, Ad impressions delivered, Average price per ad. Notes on which metrics replaced legacy Facebook DAU/MAU disclosures
+- **M1. Family of Apps — Engagement Metrics** — Family DAP/MAP, stickiness ratio, engagement intensity commentary, per-app management framing without anchoring on which app matters most
+- **M2. Family of Apps — Ad Decomposition: Volume × Price** — Meta's signature impressions × price-per-ad disclosure, with the four mix-state reads (both up / volume up price down / volume flat price up / both down) and what to extract from management's driver attribution. AI-targeting maturation framed generically rather than naming specific products that rotate
+- **M3. Family of Apps — Geographic Revenue Mix** — US&C, Europe, APAC, RoW; ARPP-by-region with reads on US&C as the demand-signal anchor, Europe as the regulatory-signal anchor, and APAC/RoW as the runway-vs-dilution tension
+- **M4. Family of Apps — Revenue and Operating Margin** — FoA-only margin and IOMA as the cleanest core-business profitability read, stripping out RL drag
+- **M5. Reality Labs — The Investment Cycle** — revenue and operating-loss trajectory, hardware vs software/services mix, hardware category framing (immersive / mixed-reality / consumer wearables / enterprise) without naming specific products, tonal shift on payoff timing, RL-loss-as-%-of-FoA-OI as the materiality check
+- **M6. Capex and AI Infrastructure Investment** — capex / revenue ratio, AI vs non-AI capex mix, visible-AI-returns cross-check against M1 / M2 / M5, capex guidance change tracking, and explicit note not to anchor to specific AI products / vendors / model architectures
+- **M7. Capital Structure and Capital Return** — buyback-vs-SBC math, dividend trajectory, debt issuance, diluted share-count direction
+- **M8. Meta Guidance Specifics** — standard guide metrics (revenue / total expenses / capex / RL loss direction / ETR), forward IOMA framing including FoA-only forward IOMA, capex-raise-as-highest-magnitude-signal note, beat-and-raise pattern (similar to RDDT's expectations-management dynamic)
+- **M9. Meta-Specific Overlay for the Catch-All** — slim CVNA-C10-style overlay with four Meta-specific items: EU gatekeeper-regime developments, mobile-platform policy changes (Apple ATT historical reference), antitrust / divestiture-risk commentary, new first-party app / product-surface progress
+- **M10. Meta-Specific Bottom Line** — five-pillar synthesis tied to M1–M7 evidence sources
+
+### Anti-hardcoding discipline applied
+
+Same principle as the RDDT rework — durable framings persist, specific products and features rotate. Meta module avoids naming:
+- Specific AI products, model architectures, or chip vendors
+- Specific Reality Labs hardware products (framed by category instead)
+- Specific ad-tech features (Advantage+ etc.)
+- Specific consumer apps beyond the established Family of Apps (Threads etc. captured under "new first-party apps" overlay)
+- Specific antitrust matter names or court venues
+
+The framings these would slot into (AI-targeting maturation, immersive vs mixed-reality vs wearables, antitrust / divestiture risk) are the durable structure; the analyst captures the specific names and details from each quarter's disclosures.
+
+### `SKILL.md` changes
+
+Added Meta to the company-specific modules routing table (now 5 company modules: AT&T, Carvana, Meta, Roblox, Reddit). No changes to core sections.
+
+---
+
+## Prior update — General catch-all (Section 3j) added at core skill level
+
+Refactored the catch-all from an RDDT-specific section into a generic Section 3j at the core skill level so that miscellaneous / unanticipated items are swept up for **every** company analyzed, not just RDDT. The previous RDDT-only catch-all (added earlier in this session) and the CVNA C10 pattern were the trigger for promoting this to a general framework feature.
+
+### `SKILL.md` changes
+
+- **NEW Section 3j — Miscellaneous & Other Watch Items (catch-all)** — placed between 3i (Stock Reaction Context) and Step 4 (Bottom Line) so it runs for every analysis regardless of which module loads. Structured as a deliberate sweep, not a checklist:
+  - Framed as: walk through the press release, supplemental tables, 8-K exhibits, prepared remarks, and Q&A one more time and capture anything material to the thesis or next 1–4 quarters that's not already covered in 3a–3i.
+  - Provides common-bucket prompts (M&A and divestitures, regulatory / legal / policy, restructuring and headcount, accounting changes / restatements, subsequent events, executive and board changes, currency / tax / below-the-line, macro and geographic exposure, customer concentration, supply chain / sourcing, ESG / governance / reputational, material Q&A items not captured elsewhere) — explicitly framed as prompts to scan against, not a prescription, so the section doesn't itself become a rigid checklist that ages.
+  - Output guidance: terse 4-line per-item format (what / why / quantification / follow-up flag); instructs writing "Nothing material beyond what's covered in 3a–3i this quarter" when applicable rather than padding.
+- **Updated Output Format** to reference 3a through 3j (was 3a–3i)
+- **Updated routing logic** — "core 8-section analysis" → "core 10-section analysis (3a–3j)"
+
+### `modules/rddt.md` changes
+
+- **Removed the RDDT-specific "Miscellaneous — Topics Not Captured Above"** section that was added earlier in this session. The content was largely generic catch-all framing now duplicated by 3j; truly RDDT-specific items (platform policy, content moderation, founder activity, lockup expirations, DAUq methodology shifts) are still capturable under 3j's prompts. If RDDT-specific overlay framing becomes useful later, it should be added back in a much more focused form rather than as a general catch-all.
+
+### `modules/cvna.md` changes
+
+CVNA's `C10. Miscellaneous — Topics Not Captured Above` was **slimmed down to a CVNA-specific overlay** and renamed `C10. CVNA-Specific Overlays for the Catch-All`. Generic categories (new products, partnerships in general, marketing, workforce, capital allocation, industry/competitive, Q&A) were removed since 3j now handles them. Retained as CVNA-specific overlays on top of 3j:
+1. **Manheim Used Vehicle Value Index commentary** — used-car pricing benchmark; specific to CVNA's GPU exposure
+2. **ADESA site openings / conversions / closures** — one-off site-level events distinct from the cumulative integration count tracked in C3
+3. **CARLI and internal tooling updates** — CVNA's proprietary AI/ML stack; qualitative commentary distinct from the unit-economics metrics in C2
+4. **Fleet partners and OEM / wholesale-channel relationships** — wholesale-supply / wholesale-demand additions specific to CVNA's vertically-integrated model
+
+Section renamed to clarify it's an overlay on 3j, not a parallel catch-all. Length: ~26 lines down to ~14 lines (excluding heading). The slim version directs the analyst to file each captured item under whichever 3j bucket fits most naturally, with the four CVNA overlays as additional CVNA-specific scan prompts.
+
+---
+
+## Prior update — RDDT module rework: de-hardcoding + table styling
+
+Reworked the RDDT module based on user feedback that several sections were too hard-coded for a quickly-evolving business and that tables were small / hard to read.
+
+### `modules/rddt.md` — content changes
+
+- **RDDT Advertising Revenue Detail (formerly R4)** — fully reworked from a fixed-checklist of named ad-tech products (conversions API, pixel, automated bidding, dynamic product ads, named verticals like CPG/retail/gaming/financial-services) to a framework-driven section. The analyst is now instructed to:
+  1. Walk the call/letter/Q&A and capture what management actually surfaced this quarter — without pre-filtering by category;
+  2. Track recurring themes / language as a qualitative narrative;
+  3. Capture quantified disclosures verbatim in Reddit's own framing rather than forcing into a static template;
+  4. Flag disappeared disclosures as a soft signal.
+  Durable framings (performance vs. brand mix, advertiser breadth, auction dynamics, advertiser tooling, investment-to-revenue lag) are kept as organizing dimensions because these persist across cycles even as the specific products / features within them rotate.
+
+- **Reddit Context (thesis backdrop)** — generalized the "ad platform maturation" pillar from "performance ad share, machine-learning targeting, conversions API / pixel adoption" to a general description with a pointer to the Advertising Revenue Detail section for how to track without anchoring on any single feature.
+
+- **RDDT Search & Generative AI Tailwinds** — generalized references to specific product names that will date:
+  - "Google's AI Overviews and Search Generative Experience" → "Google's generative search features (whatever Google's current branding — AI Overviews, Search Generative Experience, or successors)"
+  - "LLM responses (ChatGPT, Gemini, Claude, Perplexity)" → "Major LLM products (the leading consumer LLMs at the time of analysis)"
+  - "Reddit Answers, etc." → "whatever they currently call their on-platform AI product"
+
+### `modules/rddt.md` — table styling changes
+
+All five tables in the RDDT module converted from markdown to HTML with explicit inline styles for readability:
+
+- `font-size: 16px` (up from default ~14px markdown rendering)
+- `padding: 12px 14px` per cell (more breathing room than default)
+- `width: 100%` (tables fill the available width rather than collapsing to content)
+- Subtle borders using `rgba(128,128,128,0.25)` so they read in both light and dark mode
+- Headers use `border-bottom: 2px solid` for clearer separation
+
+Tables converted: (1) DAUq / WAUq / Logged-in / Logged-out definitions table, (2) user metrics capture table, (3) ARPU analysis table, (4) margin trajectory table, (5) RDDT guide metrics table.
+
+Note on design tradeoff: HTML tables make the SKILL.md file more verbose to read as raw text, but produce more readable output when the skill is run. Other modules (RBLX, ATT, CVNA, telecom, valuation) retain markdown tables — let me know if you want those converted to the same style.
+
+---
+
+## Prior update — RBLX and RDDT modules added
+
 Session date: 2026-05-01
 
-## Summary
+Added two new company-specific modules:
+
+- **`modules/rblx.md` (NEW)** — Roblox company-specific module covering: bookings vs. revenue accounting note (with deferred-revenue reconciliation and bookings-based IOMA variant), R1 engagement metrics (DAUs / hours engaged / ABPDAU with 17+ cohort and US-vs-international reads), R2 bookings/revenue/deferred-revenue tie-out, R3 cost structure (app-store fees, infrastructure, DevEx as variable cost), R4 developer exchange and creator economics, R5 margin and operating leverage with FCF deferred-revenue tailwind caveat, R6 SBC and dilution watch with FCF-per-diluted-share framing, R7 new monetization rails (ads, real-money commerce, subscriptions, AI tools), R8 RBLX guidance specifics with dual revenue-based and bookings-based forward IOMA, R9 RBLX-specific bottom line.
+
+- **`modules/rddt.md` (NEW)** — Reddit company-specific module covering: DAUq / WAUq / logged-in vs logged-out user metric definitions, ARPU analysis (US vs international with Simpson's-paradox warning on consolidated mix), advertising revenue decomposition (performance vs brand mix, auction dynamics, self-serve vs managed, vertical mix), Other revenue / data licensing dynamics, margin trajectory and profitability inflection, SBC + NOL carryforwards + dilution watch (with valuation allowance release flag and cash-tax shield FCF tailwind note), search and generative AI tailwinds vs risks (two-edged dynamic), RDDT guidance specifics with elevated forward IOMA calibration, RDDT-specific bottom line.
+
+- **`SKILL.md`** — added RBLX → `modules/rblx.md` and RDDT → `modules/rddt.md` to the company-specific modules table in Step 5.
+
+---
+
+## Prior update — Core skill expansion + CVNA module
 
 Substantial expansion of the core earnings-analysis skill plus a new company-specific module for Carvana (CVNA) and a new guidance section in the AT&T module.
 
 ## SKILL.md (188 → 370 lines)
 
 ### Frontmatter
-- Expanded `description` to surface what the skill produces (forward IOMA, balance sheet & cash flow YoY, share count tracking, company-module routing). Trigger phrases unchanged.
+- Description trimmed to 779 chars (under the 1024-char Anthropic upload limit). Trigger phrases preserved verbatim; capability summary kept brief. The body of the skill carries the full capability detail, which doesn't count against the description limit.
 
 ### Step 3 — Detailed sections (renumbered/expanded)
 - **3e. Guidance** — replaced four-bullet stub with structured analysis:
@@ -76,22 +977,7 @@ New company-specific module for Carvana. Initially installed from uploaded sourc
 - `modules/telecom.md` — no changes
 - `modules/valuation.md` — no changes
 
-## Suggested commit messages
-
-If splitting into multiple commits:
-
-```
-feat(skill): add forward IOMA and structured guidance analysis (3e)
-feat(skill): add detailed balance sheet YoY analysis (3f)
-feat(skill): add cash flow YoY analysis with share count tracking (3g)
-feat(skill): add forward FY share-count guide block
-chore(skill): renumber 3g/3h to 3h/3i; update output format reference
-feat(modules): add CVNA company module with thesis tracker
-feat(modules/att): add A7 AT&T guidance specifics
-chore(skill): expand frontmatter description to reflect expanded scope
-```
-
-If single commit:
+## Suggested commit message
 
 ```
 Expand earnings-analysis skill: forward IOMA, BS/CF YoY, share count tracking, CVNA module
@@ -102,5 +988,36 @@ Expand earnings-analysis skill: forward IOMA, BS/CF YoY, share count tracking, C
 - Renumber 3g/3h to 3h/3i; update output format reference
 - Add CVNA company-specific module with three-pillar thesis tracker, dilution & share-count notes, and structural sections C1–C11
 - Add A7 AT&T Guidance Specifics with capital-investment-vs-capex warning and AT&T-specific forward IOMA calibration
-- Expand frontmatter description to surface new capabilities; trigger phrases unchanged
+- Trim frontmatter description to fit under 1024-char upload limit; trigger phrases preserved
+```
+
+---
+
+# v3 (2026-05-28): Step 0 document integrity check + HTML output
+
+## Summary
+
+- Added **Step 0 — Document Integrity Check** as a mandatory pre-analysis pass: required-docs presence, parse/extract test, period and ticker consistency, key financial-table presence, end-of-document sanity, page-count sanity.
+- Reframed the **Inputs** section as must-have (press release OR shareholder letter, transcript) vs optional (presentation), with explicit "stop and ask the user" behavior when a must-have is missing.
+- **Switched output format from PDF to HTML** — single self-contained `.html` file with embedded CSS, sticky table of contents with anchor links, and color-coded signal badges in the scorecard (`badge-pos` / `badge-mid` / `badge-neg` / `badge-neu`). Replaced the pandoc/xelatex PDF build steps with a pandoc HTML pipeline.
+- Updated the frontmatter description to mention the integrity check and HTML deliverable so the skill triggers and signals correctly.
+- Updated the Notes section: removed the stale "if transcript is not provided, proceed" line (since transcript is now must-have); added explicit note that Step 0 is not optional.
+
+## Files changed
+
+- `SKILL.md` — frontmatter description, Inputs section, new Step 0 inserted before Step 1, Output Format section rewritten for HTML, Notes section updated.
+
+## Unchanged
+
+- All `modules/*.md` files — module bodies are output-agnostic and require no changes for the format switch.
+
+## Suggested commit message
+
+```
+v3: Add Step 0 document integrity check; switch output from PDF to HTML
+
+- New Step 0: required-docs presence, parse test, period/ticker consistency, key financial-table presence, end-of-doc sanity
+- Inputs reframed as must-have (press release/shareholder letter + transcript) vs optional (presentation); stop-and-ask behavior when must-have missing
+- Output format changed from PDF (pandoc/xelatex) to single self-contained HTML (pandoc + embedded CSS, sticky TOC, color-coded signal badges)
+- Frontmatter description updated; Notes section updated to reflect new must-have semantics and mandatory Step 0
 ```

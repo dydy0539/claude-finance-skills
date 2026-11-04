@@ -1,6 +1,8 @@
 # Telecom Industry Module
 
-Append these sections after the core earnings analysis Bottom Line when analyzing any telecom company.
+Append these sections after the core earnings analysis Bottom Line when analyzing any telecom **service provider** (operators). Do not load it for network-equipment vendors (e.g. Nokia → `nokia.md`, Ericsson) — their customers are the operators these KPIs describe. This module owns the **generic telecom KPI definitions and reads**; a company module loaded on top of it (e.g. `att.md`) adds only company-specific rows, targets, and reads and refers back here by section ID.
+
+**Single-home rule:** where a telecom metric duplicates a core table (capex, FCF, dividends in core 3g; debt in core 3f), the core section renders the table with the extra rows named below and the telecom section carries only the industry reads. If the company module defines its own bottom line (e.g. `att.md` A8), that bottom line replaces both core Step 4 and T9 — a report never carries two.
 
 ---
 
@@ -19,8 +21,8 @@ The most market-sensitive section for telecom earnings.
 ## T2. ARPU & Revenue Quality
 
 - **Postpaid phone ARPU** — YoY change; is pricing power holding?
-- **Service revenue** — strip out equipment revenue to isolate recurring stream; report YoY growth
-- **Equipment revenue** — note if upgrade cycle is boosting or depressing topline optics
+- **Service revenue** — strip out equipment revenue to isolate the recurring stream; report YoY growth
+- **Equipment revenue** — note if the upgrade cycle is boosting or depressing top-line optics
 - Comment on promotional intensity: is ARPU growth coming from pricing or mix, or being eroded by promos?
 
 ---
@@ -28,28 +30,28 @@ The most market-sensitive section for telecom earnings.
 ## T3. EBITDA Service Margin
 
 - Report **EBITDA service margin** = EBITDA ÷ service revenue (not total revenue)
-- This is the industry-standard profitability measure for wireless; total revenue margin is distorted by equipment
+- This is the industry-standard profitability measure for wireless; total-revenue margin is distorted by equipment
 - YoY change and trend direction
 - Note any one-time items (restructuring, network costs, lease accounting) that affect comparability
 
 ---
 
-## T4. Network Capex & Capex Intensity
+## T4. Network Capex & Capex Intensity (reads on core 3g)
 
-- **Total capex** and **capex as % of revenue** (capex intensity)
+Core 3g renders total capex; add rows for **capex as % of revenue (capex intensity)** and, if disclosed, **wireless capex vs wireline / fiber capex**. Reads:
+
 - Is capex rising (investment cycle) or declining (harvest mode)?
-- Break out **wireless capex** vs. **wireline/fiber capex** if disclosed
 - Management commentary on capex guidance and trajectory — telecom capex cycles are multi-year
 
 ---
 
-## T5. Free Cash Flow After Capex
+## T5. Free Cash Flow After Capex (reads on core 3g)
 
-- **FCF = Operating cash flow − capex**
-- Report absolute FCF and FCF margin
-- Is FCF covering the dividend? Report **FCF payout ratio** = dividends ÷ FCF
-- Note any working capital swings, one-time payments (spectrum, litigation) that distort FCF
-- YoY FCF trend and management's FCF guidance
+Core 3g renders OCF, capex, FCF, FCF margin, and dividends paid; add a row for the **FCF payout ratio = dividends ÷ FCF**. Reads:
+
+- Is FCF covering the dividend?
+- Note any working-capital swings and one-time payments (spectrum, litigation) that distort FCF
+- YoY FCF trend vs management's FCF guidance (guidance table in core 3e)
 
 ---
 
@@ -83,11 +85,13 @@ The most market-sensitive section for telecom earnings.
 
 ---
 
-## T9. Telecom Bottom Line
+## T9. Telecom Bottom Line (replaces core Step 4 when no company module defines its own)
 
-Synthesize the telecom-specific picture:
-- Is subscriber momentum accelerating or decelerating?
-- Is the company a share gainer or defender in wireless?
-- Is the fiber/FWA buildout on track and converting to revenue?
-- Is FCF sufficient to fund capex, dividends, and debt service simultaneously?
-- What is the single biggest risk to the telecom thesis heading into next quarter?
+A verdict table plus a one-sentence close naming the single biggest risk to the telecom thesis heading into next quarter. Not rendered when a company module's bottom line (e.g. `att.md` A8) is loaded.
+
+| Question | Verdict | Evidence (one line) | Ref |
+|---|---|---|---|
+| Subscriber momentum accelerating or decelerating? | | | T1 |
+| Share gainer or defender in wireless? | | | T1 / T2 |
+| Fiber / FWA buildout on track and converting to revenue? | | | T6 / T7 |
+| FCF sufficient to fund capex, dividends, and debt service simultaneously? | | | T4 / T5 / 3f |

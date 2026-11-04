@@ -1,19 +1,6 @@
 ---
-name: earnings-analysis
-description: >
-  Use this skill whenever the user wants to analyze a company's earnings results.
-  Triggers include: uploading or referencing a press release, earnings slides, or transcript;
-  phrases like "analyze this earnings", "break down the quarter", "what did [company] report",
-  "run earnings analysis", or "earnings call summary". Also trigger when the user shares
-  multiple earnings documents together and asks for any kind of synthesis or commentary.
-  Always use this skill even if the request seems simple — e.g. "what were the highlights"
-  or "how was the quarter" — as long as an earnings document is involved.
-  The skill produces a structured report covering revenue, profitability, trailing and
-  forward IOMA, segment breakdown, guidance with YoY % change and forward IOMA, detailed
-  YoY balance sheet and cash flow analysis, diluted share count tracking with forward FY
-  share-count guide, management commentary, and stock reaction. Routes to company-specific
-  modules (AT&T, Carvana) when the company matches, which add thesis trackers, idiosyncratic
-  metrics, and tailored guidance handling.
+name: "earnings-analysis"
+description: "Use this skill whenever the user wants to analyze a company's earnings results. Triggers include: \"run earnings on [company]\", \"run earnings analysis\", \"analyze this earnings\", \"break down the quarter\", \"what did [company] report\", \"earnings call summary\", or uploading or referencing a press release, slides, or transcript — even simple asks like \"how was the quarter\". First locates the required documents (press release or shareholder letter + transcript) in the attachments or the company's folder, fetches any that are missing through Yi's Chrome (company IR site, MarketScreener), and stops to tell the user if a must-have still cannot be obtained — no analysis starts without them. Then runs a document integrity check and produces a structured HTML report with trend charts, trailing and forward IOMA, ROIC, balance sheet and cash flow YoY analysis, guidance comparison, company-specific modules when applicable, and a condensed full-detail appendix of the press release and transcript."
 ---
 
 # Earnings Analysis Skill
@@ -22,16 +9,120 @@ A structured workflow for analyzing a company's quarterly or annual earnings fro
 
 ## Inputs
 
-The user will typically provide one or more of the following (in order of priority):
-1. **Press release** — The official results document (PDF or text). Primary source for financials.
-2. **Earnings slides / investor presentation** — Supplemental visuals; check for segment detail, guidance tables, and KPIs not in the press release.
-3. **Earnings transcript** — CEO/CFO prepared remarks + analyst Q&A. Primary source for tone, forward commentary, and qualitative color.
+Two document classes are **required**; one is optional.
 
-If only some inputs are provided, proceed with what's available and note what's missing.
+**Must-have (analysis cannot run without one of each):**
+
+1. **Press release OR shareholder letter** — the official results document containing the financial tables (income statement, balance sheet, cash flow). Either format satisfies this requirement; for some companies (e.g. Meta, Netflix, Spotify) a shareholder letter takes the place of a traditional press release.
+2. **Earnings transcript** — CEO/CFO prepared remarks plus analyst Q&A. Primary source for tone, forward commentary, and qualitative color.
+
+**Optional (use if provided):**
+
+3. **Earnings slides / investor presentation** — supplemental visuals; check for segment detail, guidance tables, and KPIs not in the press release.
+
+If a must-have document is not supplied, **acquire it per Step 0a** (company folder first, then Yi's Chrome). If it still cannot be obtained, **stop and tell the user which documents are missing** — never proceed with partial coverage, and never substitute secondary coverage. If the optional presentation is missing, proceed and note its absence.
+
+---
+
+## Source Discipline (applies to every analysis and every module)
+
+All analytical work — core sections and every industry / company / segment module — must be grounded in **official primary documents**: the press release or shareholder letter, the earnings transcript, the investor presentation, and the 10-Q / 10-K or supplemental tables.
+
+- **Numbers, guidance, and management language come only from primary documents.** Never source a disclosed metric, a guidance figure, or a management quote from secondary press coverage — secondary sources demonstrably garble carefully-chosen management language (e.g., constraint framing rendered backwards) and miss guidance updates given on the call but absent from the release.
+- **Secondary sources (press, sell-side, newsletters, trackers) are permitted only for:** third-party estimates and sizing context, out-of-cycle developments between prints, and industry cross-reads — and every such use must be **explicitly labeled** as third-party / reported, never blended with primary-sourced facts.
+- If a primary document is unavailable for something material, write "requires primary docs" rather than substituting coverage.
 
 ---
 
 ## Workflow
+
+### Step 0 — Document Acquisition & Integrity Check
+
+Before any analytical work, make sure the required documents are **in hand, the right ones, and intact**. Locate them, acquire anything missing (0a), then run the full integrity check (0b–0g). Surface any failure to the user immediately and pause. **No analysis — not even company context — starts until both must-have documents are in place.**
+
+**Step 0a — Required documents present: locate → acquire → or stop.**
+
+Applies to every run, including a bare "run earnings on [company]" with nothing attached.
+
+1. **Pin the target.** Company, ticker, and reporting period. Default to the most recently reported quarter; confirm the report date on the company's IR page or results calendar if unsure. A period Yi names overrides the default.
+2. **Look in order:**
+   - (a) Files attached in the conversation.
+   - (b) The company's subfolder in Yi's earnings workspace (the connected "earnings downloads" folder). Folder names are inconsistent (ticker, company name, odd casing such as `MIcron`, `molina`, `Affirm`), so match loosely. Identify each document by filename, and if that is ambiguous, by first-page text (company + period).
+   - (c) Yi's Google Drive copy of the workspace, only if the local folder is unreachable and the Drive connector is available.
+
+   Must-haves: press release **OR** shareholder letter (for non-US filers, the interim report / half-year report that carries the financial tables); and the earnings transcript.
+3. **Acquire what is missing, through Yi's own Chrome (Claude in Chrome).** It carries his sign-ins. Do **not** use the built-in browser for this: signing in there is impractical, and Yi asked for Chrome. Load the `chrome-browser` skill first. Open a new tab, and close it when done.
+   - **Press release / shareholder letter / interim report (+ slides, optional):** the company's IR site ("Investor Relations" → quarterly results / financial reports). Fallbacks: the company newsroom, and SEC EDGAR (8-K Ex. 99.1 / 6-K) for SEC filers. Official documents only.
+   - **Transcript:** **MarketScreener** first (Yi is a member). Go to the company page → News → **Transcripts**; titles look like "Transcript : <Company>, Q<n> <YYYY> Earnings Call, <date>". Backup: Seeking Alpha (Yi subscribes). Third: the company's own IR transcript, if it publishes one. A verbatim third-party transcript (e.g., S&P Capital IQ via MarketScreener) satisfies the requirement; label its provenance. **Summaries, "call highlights" articles, or AI recaps never satisfy it.**
+   - **Sign-in:** if a site shows a sign-in wall, stop and ask Yi to sign in in Chrome. Never type credentials.
+4. **Save into the company's folder** (create `<TICKER>/` if there is none). Name files `<TICKER>_Q<n>_<YYYY>_<DocType>_<Source>.<ext>`, e.g. `NOK_Q3_2026_Transcript_MarketScreener.txt`.
+   - **Public file URL (most IR PDFs):** once Chrome has located the link, fetch it straight into the folder with the device shell (`curl -L` with a browser user agent). Verify it is real: `%PDF` header, plausible size, and page count via `pdfinfo` / `pypdf`. If the shell is blocked (403 / HTML error page), download it through Chrome instead.
+   - **Gated page (MarketScreener / Seeking Alpha transcript):** first check completeness in the page (prepared remarks + Q&A + operator close present; not a paywall teaser). Then save the article text as a `.txt` via an in-page Blob download, with a header line for source URL and retrieval time.
+   - **Chrome downloads land in `~/Downloads`**, outside the connected folder. Move them into the company folder through the device bridge when Downloads is accessible in the session. If it is not, read the document from the open Chrome tab for this run, and tell Yi the copy is in Downloads. He can move it, or add Downloads as a connected folder so future runs file it automatically. Never re-type a document's text from tool output into a file.
+   - Record each acquired document's source URL for the Step 0 report.
+5. **Stop rule (hard).** Stop **before Step 0b and before any analysis** in any of these cases:
+   - a must-have is still missing after each source in step 3 was tried (2–3 attempts per source on errors, per the `chrome-browser` skill);
+   - Claude in Chrome is not connected;
+   - a site needs a sign-in Yi has not completed;
+   - an acquired document fails verification (truncated, teaser, wrong period or company).
+
+   Tell Yi:
+   - exactly which document(s) are missing;
+   - what was tried (source → outcome);
+   - which folder to drop them into.
+
+   Then wait for him to supply them. Do not run with partial documents, and do not backfill from coverage.
+6. **Optional presentation:** try the IR site once. If it is not found, proceed and note the absence (never blocks).
+7. **Trend-chart history (for Step 2b, never blocks):** the releases for the three quarters between the prior-year quarter and this one, unless the company folder already has them or the prior quarter's `_Trend_Data.json` covers them. Acquire them like the release in step 3 (IR site, or SEC EDGAR 8-K Ex. 99.1) and save them with the same naming. If one cannot be found, Step 2b plots that quarter as "n/a"; it is not a reason to stop.
+
+Peer documents that a company module requests (e.g., `otis.md` OT6a, `dks.md` DKS7a, `nokia.md` NK5a) may be acquired the same way. Their absence follows the module's own rule (usually: proceed with "stale" labels) and does not trigger the stop rule.
+
+**Step 0b — Parse / extract test.** For each PDF, extract text from the first page, the last page, and a middle page (use `pypdf` or equivalent). Confirm:
+
+- First page extracts cleanly — at least several hundred chars of recognizable text for the press release / shareholder letter / transcript
+- Last page extracts cleanly **or** is a recognizable end-of-doc artifact (a blank back cover, a website footer captured from web-to-PDF, a "Thank you" closing slide). Treat a totally blank last page as suspect only if the doc ends mid-table or mid-sentence on the prior page
+- No mid-document gap suggesting a missing page range
+
+If a doc fails the parse test, flag it specifically — possible causes: scanned PDF needing OCR, password-protected, corrupted download, or truncated.
+
+**Step 0c — Period / date consistency.** Confirm all uploaded docs cover the **same reporting period**. Extract the period reference from each doc (e.g. "Q1 FY27", "second quarter of 2026", quarter-end date). Common failure modes to catch:
+
+- Press release for Q2 + transcript for Q1 (wrong quarter)
+- Current-quarter press release + last-year same-quarter transcript (stale upload)
+- Calendar-Q2 deck for a fiscal-year company whose fiscal Q2 lands in a different calendar quarter
+
+If the periods don't match, flag the mismatch to the user and pause.
+
+**Step 0d — Company / ticker match.** Confirm every doc references the same company name and ticker. A press release titled "Acme Corp Q3 results" paired with a "BetaCo Q3 earnings call" transcript is a cross-company upload mistake and must be flagged.
+
+**Step 0e — Key financial tables present.** Open the press release / shareholder letter and confirm it contains:
+
+- **Income statement** (revenue, gross profit, operating income, net income, EPS)
+- **Balance sheet** (cash, total assets, total current liabilities, total debt, equity — at minimum; the first three plus debt are needed for ROIC in 3c-2)
+- **Cash flow statement** (operating, investing, financing cash flows)
+
+If any of these is missing, the doc may be a teaser / abridged press release — flag and ask whether a full version is available. Some shareholder letters intentionally omit balance sheet or cash flow detail and refer the reader to an accompanying 8-K; in that case, ask the user for the 8-K or supplemental tables.
+
+**Step 0f — End-of-document sanity.** Inspect the last page of each doc:
+
+- A blank or footer-only last page is normal for press releases captured from the web (boilerplate links and social-media icons)
+- A blank last page on the presentation usually means a "Thank you" closing slide that's image-only — fine
+- A transcript that ends mid-sentence, or before the operator's closing remarks, suggests truncation — flag it
+
+**Step 0g — Page-count sanity (light).** A press release of <3 pages, a transcript of <8 pages, or a presentation of <10 pages is unusual for most large-caps. Note these as light but don't block — some smaller-cap companies do publish shorter docs.
+
+**Reporting Step 0 results.** Before moving to Step 1, briefly tell the user what you found:
+
+- Which docs are present and which (if any) are missing, and **where each came from** (attached / found in folder / acquired via Chrome from <source URL>) and where it was saved
+- Which trend-chart quarters (Step 2b) are covered and from where (prior `_Trend_Data.json`, folder, acquired), and any that will show as "n/a"
+- Page counts and any parse anomalies
+- Period and ticker consistency
+- Key financial tables found in the press release / shareholder letter
+- Any flagged issues
+
+Proceed to Step 1 only after the user confirms (explicitly or by silence) that the doc set is acceptable to analyze. **Do not silently skip Step 0** — even when everything is fine, summarize the doc set so the user sees that the check was run.
+
+---
 
 ### Step 1 — Company Context (assume zero prior knowledge)
 
@@ -53,6 +144,7 @@ Produce a concise scorecard table summarizing the quarter at a glance:
 | Revenue | $X | +Y% | e.g. "strength in X segment, mgmt cited Y" | 🟢 / 🟡 / 🔴 |
 | Adj. Operating Income / EBITDA | $X | +Y% | e.g. "margin expansion from cost actions" | 🟢 / 🟡 / 🔴 |
 | IOMA | X% | — | e.g. "operating leverage on fixed cost base" | 🟢 / 🟡 / 🔴 |
+| ROIC (normalized, annualized) | X% | ±Y bps | e.g. "margin leg up; turnover diluted by capex build" (per 3c-2) | 🟢 / 🟡 / 🔴 |
 | Gross Margin | X% | +Y bps | e.g. "favorable product mix" | 🟢 / 🟡 / 🔴 |
 | Guidance (next Q / FY) | $X–$Y | Raised / Lowered / In-line | e.g. "raised on macro tailwinds" | 🟢 / 🟡 / 🔴 |
 | Stock Reaction | +X% / -X% | — | e.g. "beat offset by soft guidance" | context only |
@@ -62,8 +154,61 @@ Produce a concise scorecard table summarizing the quarter at a glance:
 - If no reason is stated in the documents, write "not disclosed"
 - Never invent or infer a driver not mentioned in the source documents
 - If multiple drivers are cited, list the primary one; add a secondary in brackets if meaningful
+- **Exception — ROIC row:** ROIC is computed, not disclosed, so its driver is the leg that moved it per the 3c-2 decomposition (NOPAT margin vs capital turnover), plus management's explanation for that leg if one is given
 
 Signal key: 🟢 Beat / positive, 🟡 In-line / mixed, 🔴 Miss / negative
+
+---
+
+### Step 2b — Operating Trend Charts (directly after the scorecard)
+
+The core sections compare this quarter with the prior-year quarter. This section shows the path between them: a small chart for each line item, so the operating trend can be read at a glance. It sits directly after the scorecard, as the h1 "2b. Operating Trend Charts".
+
+**Window.** Each chart starts at the prior-year same quarter and runs through the current quarter: five actual quarters, Q-4 to Q0. If management guides the item for the next quarter, the guided quarter is added as a sixth column. If the item has no guidance, the chart ends at the current quarter. If management gives **full-year** guidance for the item, the chart adds a full-year panel beside the quarterly one. That panel shows the prior FY actual, the FY guide, and the prior quarter's FY guide midpoint as a marker, so a raise or cut is visible. Semiannual reporters use their own reporting periods (H-2 to H0, then H+1).
+
+**Items: one chart each, in this order, whenever the earnings materials disclose them.** The row under each chart shows the metric in brackets.
+
+1. **Revenue** (YoY growth).
+2. **Bookings**, when the company reports a bookings-type flow metric. Use the company's own name for it: bookings, net or gross bookings, gross booking value, orders / order intake, or billings. Chart up to two (YoY growth). RPO and backlog are balances, not flows. They are not charted here unless a company module asks.
+3. **Gross profit** (gross margin). If the company reports cost of revenue but no gross-profit line, derive revenue minus cost of revenue and label it derived. If it reports neither (most financials), skip the chart and add a one-line note.
+4. **Each recurring operating cost line**, named and ordered as the income statement presents it (% of revenue). This covers S&M, R&D and G&A, plus company-specific lines such as technology & development, fulfillment, product development, operations & support, or transaction and credit losses. Cost of revenue gets no chart of its own, because the gross-profit chart carries it. Restructuring, impairment, acquisition-related and litigation lines are one-time items, not cost components; they appear as hatching on the totals (see below).
+5. **Total operating expenses / total costs & expenses**, only when management guides it. The chart then holds that guide.
+6. **Operating income** (operating margin), on the basis the company guides. If OI is not guided, use the IOMA basis: adjusted by default, unless a module sets a convention (e.g. MSFT uses GAAP). When that basis is non-GAAP, add a second chart for GAAP operating income.
+7. **Adjusted EBITDA**, only when the company guides or headlines it instead of operating income.
+
+A company module may add items to the end of the grid, such as a segment or a KPI. The same rules apply.
+
+**Basis rule.** Every column in a chart uses one basis: the basis of the guidance plotted on it. If the guide is non-GAAP, every actual in that chart is non-GAAP too, taken from the reconciliation tables. Never mix bases in one chart.
+
+**Guidance on the chart.**
+- **Next-quarter guide:** a tinted column at the midpoint, with a whisker for the range. A point guide gets no whisker.
+- **Guided as growth or a ratio:** a growth % is converted to a level using the prior-year actual, as in 3e. A margin or %-of-revenue guide is multiplied by the revenue guide, low by low and high by high. Label the result derived.
+- **Implied by the FY guide:** an item may have FY guidance but no next-quarter guide. If only one quarter of the fiscal year remains, plot that quarter as the FY guide minus the year-to-date actual, labelled "implied". With more than one quarter left, do not split the remainder; the full-year panel carries it.
+- **Implied operating income:** if OI is not guided but revenue and total costs are (or revenue, gross margin and opex), plot the arithmetic result, labelled implied. The low end pairs low revenue with high costs; the high end pairs high revenue with low costs.
+- **Not plotted:** long-term targets and qualitative guidance (e.g. "operating income above last year"). Note them under the chart instead.
+
+**One-time items.** Use the 3c-2 rules: only items disclosed with an amount count, gains as well as charges, and a charge category that recurs fails the three-of-four-quarters test and stays in. When a quarter includes a quantified one-time item, the column shows the recurring value. The one-time amount is drawn as a hatched band, and the reported figure is printed above the column label. Margins and % of revenue are computed on recurring values. Non-GAAP charts usually exclude these items already, so they carry no hatching.
+
+**Data: sources and the rolling file.** Source Discipline applies: every value comes from the company's own earnings materials.
+1. **Prior trend file:** start from the prior quarter's `<PREFIX>_<PRIOR PERIOD>_Trend_Data.json` in the company folder, if one exists. Its values carry over, and each period records its source document.
+2. **History in the current materials:** use any multi-quarter history the company publishes, such as trended financial supplements, investor data sheets or slide trend tables.
+3. **Earlier releases:** fill remaining gaps from earlier releases in the company folder, or acquire them per Step 0a item 7. They never block the report.
+4. **Recasts:** if the current release's prior-year column differs from the stored or originally reported figure (a segment recast, discontinued operations, an accounting change), use the recast figure and say so in a note. If the quarters in between exist only as originally reported, flag the basis break under the chart.
+5. **Q4 reported only as a full year:** derive Q4 as the full year minus the nine-month YTD, and label it derived.
+6. **Missing quarter:** a quarter that still cannot be sourced is plotted as "n/a". Never estimate it, and never fill it from data vendors or from the prose of earlier reports.
+7. **YoY row:** the prior-year value for each quarter comes from the comparative column of that quarter's own release.
+
+Save the data as `<PREFIX>_<PERIOD>_Trend_Data.json` next to the report. It is the audit trail, and next quarter's starting point.
+
+**Render** with the bundled script; the input schema is in its header:
+
+```bash
+python3 -I <skill-dir>/scripts/trend_charts.py --data <PREFIX>_<PERIOD>_Trend_Data.json --out <part>.md --md
+```
+
+Place the output under the 2b heading. The script emits inline SVG with scoped CSS inside a pandoc raw-HTML fence, with no scripts and no external assets. The report therefore stays a single self-contained file, and the standard build (badges, TOC, table checks) is unaffected. Keep each `basis` label short, because it is a one-line subtitle; put derivations and one-time explanations in `notes`. After the build, look at the rendered section: every expected chart present, no clipped labels.
+
+**Text.** Above the grid, write at most three bullets on the multi-quarter trajectory: what the YoY sections cannot show. Examples: growth accelerating or decelerating for consecutive quarters; a cost line outgrowing revenue for several quarters; a margin inflection; a guide that extends or breaks the trend. The causes are explained in 3a, 3b and 3e. Under the single-home rule, 2b states the pattern and those sections explain it.
 
 ---
 
@@ -75,7 +220,7 @@ Cover each section below in order. Use headers. Be analytical, not just descript
 - Total revenue and YoY growth rate
 - Organic vs. reported growth if disclosed
 - Geographic or end-market breakdown if available
-- Any notable acceleration or deceleration vs. recent trend
+- Drivers of any notable acceleration or deceleration vs. recent trend (the multi-quarter path itself is shown and read in 2b)
 
 #### 3b. Profitability
 - Gross margin (and YoY change)
@@ -83,7 +228,11 @@ Cover each section below in order. Use headers. Be analytical, not just descript
 - Adjusted EBITDA if disclosed
 - Note any one-time items, restructuring charges, or SBC that distort comparisons
 
-#### 3c. IOMA — Incremental Operating Margin Analysis
+#### 3c. Key Return Metrics — IOMA & ROIC
+
+The two standing return lenses, always run together and rendered side by side: **IOMA** asks how much of each new revenue dollar drops to operating profit; **ROIC** asks how much operating profit the business earns on the capital tied up to produce it. A company can post strong IOMA while ROIC erodes (margin leverage bought with a heavier capital base — typical of buildout cycles), or weak IOMA while ROIC holds (reinvestment that the existing capital base easily carries). Read the pair, not either alone.
+
+##### 3c-1. IOMA — Incremental Operating Margin Analysis
 Apply Yi's IOMA framework:
 
 **IOMA = ΔAdjusted Operating Income (YoY) ÷ ΔRevenue (YoY)**
@@ -94,6 +243,86 @@ Apply Yi's IOMA framework:
 - Interpret: >50% = strong operating leverage; 20–50% = healthy; <20% = limited leverage or investment mode; negative = margin contraction despite growth
 
 If the user says "use GAAP instead", "run IOMA on guidance", or "do FY vs FY", apply that variant accordingly.
+
+##### 3c-2. ROIC — Return on Invested Capital
+
+**ROIC = NOPAT (annualized) ÷ Invested Capital**
+
+Compute it for **this quarter and the prior-year same quarter** using identical definitions, so the read is a YoY change — the same comparison basis as IOMA and the 3f balance sheet. Every input comes from the press release / 10-Q tables (Source Discipline); never lift a ROIC figure from sell-side or data vendors.
+
+**One-time effects are discarded from every ROIC input, in both periods.** ROIC is meant to show the return the business earns on a repeatable basis; a single charge or gain can swing a quarterly annualized figure by several points and make the YoY read meaningless. Normalization applies to operating income, the tax rate, and invested capital alike, and to the prior-year quarter as well as the current one — stripping only the current period would manufacture a YoY change.
+
+**What counts as one-time** — remove each item that is disclosed with an amount in the primary documents (income statement, non-GAAP reconciliation, 10-Q notes, or the CFO's remarks):
+- *Charges:* restructuring and severance, asset and goodwill impairments, litigation settlements and legal reserves, M&A deal and integration costs, inventory step-up amortization, loss on asset or business sales, one-off regulatory fines, unusual natural-disaster or facility losses
+- *Gains (remove these too — normalization is symmetric):* gains on asset or business sales, insurance recoveries, reserve releases or reversals of prior charges, legal settlements received, one-time government grants or subsidies booked in operating income
+- *Revenue and margin one-offs:* cumulative catch-up revenue adjustments, one-time licence or settlement revenue, pull-forward or out-of-period revenue management itself labels non-recurring, catch-up effects of accounting-estimate changes (the one-time catch-up only — the go-forward effect of a new useful life is recurring and stays)
+
+**What does not count as one-time:**
+- **SBC** — a recurring cost of running the business (see the add-back note in 3g); never added back for ROIC
+- **Recurring "non-recurring" items** — if the same category of charge (e.g. restructuring) has appeared in at least three of the last four quarters, or in each of the last three fiscal years, treat it as a recurring cost and leave it in. Say so in the reconciliation; a company that restructures every year is reporting an operating cost under another name
+- **Items management calls one-time but does not quantify** — leave them in, name them in the reconciliation as "flagged, not quantified", and do not estimate an amount
+
+**NOPAT build**
+- **Normalized operating income** = GAAP operating income − one-time gains + one-time charges ± one-time revenue/margin effects. Start from GAAP, not the company's adjusted OI: company adjustments usually also remove SBC and amortization of acquired intangibles, and may not remove one-time gains. If the user says "ROIC on adjusted", rerun on the company's adjusted OI and label it.
+- **Normalized tax rate** — apply it to normalized OI, so the tax effect of each removed item drops out automatically. Use, in order of preference: (1) the effective rate excluding discrete items, if the company discloses it; (2) the reported effective rate, if no material discrete tax items were disclosed and it falls between ~10% and ~35%; (3) otherwise the statutory rate for the company's domicile (US 21%). Discrete tax items include one-time valuation-allowance releases, audit settlements, tax-law-change remeasurements, and IP or entity restructurings. Name the rate source.
+- **Annualize** the quarter (× 4). For strongly seasonal businesses (holiday-quarter retail, travel), use trailing-twelve-month normalized OI when the four quarters are available in the documents, and label it TTM.
+
+**Show the normalization explicitly** — render a reconciliation directly above the ROIC table, one row per item removed:
+
+| Item | This Quarter | Prior-Year Quarter | Source |
+|---|---|---|---|
+| GAAP operating income | | | income statement |
+| + [each one-time charge, named] | | | e.g. non-GAAP recon / 10-Q note |
+| − [each one-time gain, named] | | | |
+| ± [each revenue/margin one-off, named] | | | |
+| **Normalized operating income** | | | |
+| Flagged but not quantified / treated as recurring (listed, $ not removed) | | | |
+
+**Invested capital — operating approach, period-end, built from the balance sheet:**
+
+`IC = Total assets − cash, cash equivalents & marketable securities (ST + LT) − non-interest-bearing current liabilities`
+
+where non-interest-bearing current liabilities = total current liabilities − short-term debt and current portion of LT debt − current operating-lease liabilities. Goodwill and acquired intangibles stay in: they are capital management chose to deploy.
+
+**Normalize invested capital too:**
+- **Write-downs between the two balance-sheet dates:** add back impairments and write-offs booked between the prior-year quarter-end and this quarter-end to current IC. Otherwise the write-down shrinks the denominator and shows up as a ROIC improvement that the business did not earn.
+- **One-time balances:** exclude assets held for sale, one-time tax-refund receivables, and accrued liabilities for one-time items (litigation, restructuring reserves, deal consideration payable) when they are separately disclosed and material. These distort IC until settled.
+- Apply the same treatment to the prior-year quarter's IC. If a balance is not separately disclosed, leave it in and note it rather than estimating. When an acquisition in the last four quarters is material, add one line showing ROIC ex-goodwill & acquired intangibles so organic returns stay visible.
+
+The operating approach is used rather than debt + equity because it stays meaningful for buyback-heavy companies with negative equity and for cash-rich companies whose net debt is deeply negative.
+
+**Render one ROIC table (it owns the build — 3f and 3g reference it rather than repeating it):**
+
+| Item | This Quarter | Prior-Year Quarter | YoY Δ |
+|---|---|---|---|
+| Normalized operating income (from the reconciliation) | | | |
+| Normalized tax rate (name the source) | | | |
+| NOPAT (annualized or TTM — say which) | | | |
+| Invested capital, normalized (period-end) | | | |
+| **ROIC (normalized)** | X% | Y% | ±bps |
+| *Memo: ROIC on reported GAAP OI and unadjusted IC* | | | ±bps |
+| NOPAT margin (NOPAT ÷ annualized revenue) | | | ±bps |
+| Capital turnover (annualized revenue ÷ IC) | | | ±x |
+| **Incremental ROIC** (ΔNOPAT ÷ ΔIC, YoY) | — | — | X% |
+
+ROIC = NOPAT margin × capital turnover, so the two rows below the headline show *which leg* moved ROIC — pricing/cost (margin) or asset intensity (turnover). That decomposition, plus management's explanation if one is given, is the Key Driver for the scorecard row.
+
+The memo row is there for audit only: the gap between it and the normalized figure shows how much one-time items would have moved ROIC. Interpret and score only the normalized figure.
+
+**Incremental ROIC** is the IOMA analogue for capital: the return earned on the capital added over the last year. Report it as "n/m" when ΔIC is under ~5% of IC or when ΔIC and ΔNOPAT have opposite signs — the ratio is noise in those cases.
+
+**Interpretation** (use ~8–10% as a generic cost-of-capital proxy unless a company module sets one):
+- **>20%** = strong franchise economics / durable advantage
+- **10–20%** = creating value above cost of capital
+- **<10%** = at or below cost of capital — growth may not be creating value
+- **Negative** (operating loss) = report the number, mark interpretation n/m, and lean on IOMA and the cash-burn read instead
+- **Trend matters more than level.** ROIC falling YoY with turnover driving the decline during a known capex cycle (data centers, fabs, new store formats) is a timing read, not a verdict — tie it to the capex discussion in 3g and the company module, and watch whether incremental ROIC recovers as capacity monetizes. ROIC falling on margin with turnover flat is the more serious signal.
+
+**Financials exception:** for banks, insurers, and lenders whose debt is operating funding (e.g. managed-care insurers, BNPL / consumer lenders), invested capital is not meaningful. Compute **ROE = annualized normalized net income ÷ average shareholders' equity** in this slot instead — the same one-time removal rules apply, plus below-the-line one-offs such as investment gains/losses and debt-extinguishment costs, each tax-effected at the normalized rate. Label it ROE and note why ROIC was replaced.
+
+**Module precedence:** where a company module defines its own ROIC variant (e.g. lease-adjusted capital, segment-level return on capex), render that variant as an extra row in this table, per the single-home rule — never as a second ROIC table elsewhere.
+
+If an input is not disclosed (e.g. a shareholder letter with no balance sheet), write "ROIC not computable — [missing input]" rather than estimating.
 
 #### 3d. Segment Breakdown
 - Revenue and growth by segment (table format if 3+ segments)
@@ -289,16 +518,67 @@ Some companies telegraph an end-of-FY (or end-of-period) diluted share count tar
 
 In 1–2 sentences, characterize the period's capital allocation posture (returning cash to shareholders / reinvesting / deleveraging / refinancing / accumulating cash) — and whether the trailing YoY share count change AND the forward FY-end share-count guide are consistent with that posture.
 
-#### 3h. Management Commentary & Tone
-- Key themes from CEO/CFO prepared remarks
-- Any notable language shifts vs. prior quarters (more cautious? more bullish?)
-- Analyst Q&A highlights: what questions dominated? What did management avoid?
-- Watch for: hedging language, macro commentary, competitive remarks, product roadmap hints
+#### 3h. Language Shifts vs. Prior Quarters
 
-#### 3i. Stock Reaction Context
-- Day-of stock move (if known or provided)
-- Was the move consistent with the fundamental result, or a setup/expectation issue?
-- Brief note on what drove market reaction (e.g., guidance cut despite beat, or margin upside)
+The Condensed Source Appendix (Step 6) already carries the prepared remarks and every Q&A exchange, so this section does **not** summarize themes, remarks or analyst questions. Its only job is the comparison the appendix cannot make on its own: **how management's language changed versus prior quarters.**
+
+**Baseline.** Compare against the prior quarter's transcript, or the prior report in the company folder (its appendix if it has one). Reach back 2–4 quarters for a framing with a longer history. If no prior-quarter material is in hand, write "Language-shift read not possible — no prior-quarter transcript or report available" and move on; never substitute a summary of this quarter's commentary.
+
+**What counts as a shift:**
+- **Tone direction** — more cautious, more confident, or unchanged. Cite the hedging language ("expect to see," "anticipate," "depending on macro," "subject to," "if conditions persist") or confident language ("will achieve," "raising our outlook," "we are committed to," "have line of sight") that moved.
+- **Reworded framings** of demand, pricing, competition, margins, capacity, capital allocation or a strategic initiative — e.g., "ahead of schedule" → "on track", "capacity-constrained" → "balanced", a headwind once called "temporary" that no longer is.
+- **New and dropped topics** — themes, named initiatives, products or risks that appeared for the first time, or that disappeared after featuring in prior calls.
+- **New and dropped metrics** — KPIs management started citing, stopped citing, or now gives without a number ("record" with no figure). A dropped metric is a signal in itself.
+- **Emphasis shifts** — a topic that moved materially up or down in management's airtime, or that a different executive now carries.
+
+**Format:** one compact table, then a 1–2 sentence net read.
+
+| Topic | Prior wording (quarter) | This quarter's wording | Read |
+|---|---|---|---|
+
+Quote old and new wording where the words themselves carry the signal. Only shifts go in the table — unchanged messaging, figures and Q&A content stay out (they live in the appendix and the analytical sections). If nothing moved materially, say so in one line.
+
+**Single-home:** guidance tone for the current quarter stays in 3e's qualitative read — cite it here rather than repeating it. Where a company module keeps its own language, doctrine or re-framing log, render each shift once — in that log or here — and cross-reference the other.
+
+*(3i, Stock Reaction Context, was retired on 2026-10-30. Section 3j keeps its letter so that module references to "core 3j" stay valid.)*
+
+---
+
+#### 3j. Miscellaneous & Other Watch Items (catch-all)
+
+Companies surface material items in earnings disclosures and calls that don't fit neatly into the revenue / margin / segment / guidance / balance-sheet / cash-flow / commentary buckets above. **This section is the catch-all** — its job is to make sure nothing material slips through gaps in the structured framework.
+
+Approach this section as a deliberate sweep, not as a checklist. Walk through the press release, the supplemental tables, the 8-K exhibits, the prepared remarks, and the analyst Q&A one more time, and pull anything that's:
+- **Material** to the thesis or the next 1–4 quarters
+- **Not already covered** in sections 3a–3h
+- **Worth flagging** even if not yet quantifiable
+
+The categories below are common buckets where catch-all items typically arise. Use them as prompts to scan against, not as a prescription. If management surfaces something this quarter that fits none of these categories, capture it anyway — the choice of what they highlighted is itself signal.
+
+##### Common categories of catch-all items
+
+- **M&A and divestitures** — announced deals, closings, integration milestones, walk-aways, divestiture proceeds, deal-related charges. If material, separately note purchase price, expected close, financing structure (cash vs. stock vs. debt), and any disclosed dilution or accretion math.
+- **Regulatory, legal, and policy developments** — pending or new investigations, settlements, consent decrees, antitrust matters, tax disputes, lawsuits with material financial exposure, regulatory rule changes affecting the business, government contract awards or losses.
+- **Restructuring, reorganization, and headcount actions** — layoffs (size and expected charges), facility closures, segment realignments, organizational restructurings. Note the cash vs. non-cash split of charges and the expected savings run-rate.
+- **Accounting changes and restatements** — adoption of new standards, changes in revenue-recognition methodology, useful-life or estimate changes (e.g., paying-user-life assumptions, server depreciable-life changes), restatements of prior periods, auditor changes, material weaknesses or remediations.
+- **Subsequent events and post-quarter disclosures** — anything material that occurred between quarter-end and the report date (typically disclosed in a separate "subsequent events" footnote in the 10-Q/10-K, or surfaced in prepared remarks). Acquisitions announced post-quarter, financing transactions, large customer wins/losses, executive departures.
+- **Executive and board changes** — CEO / CFO / division-head transitions, board additions or departures, succession-plan disclosures. Even when not financially material, leadership transitions often signal strategic shifts.
+- **Currency, tax, and below-the-line items** — material FX impacts on YoY comparisons (note constant-currency growth where disclosed), unusual tax items (one-time true-ups, jurisdiction shifts, deferred-tax adjustments, R&D credit items), pension or OPEB mark-to-market, gains/losses on minority equity stakes carried at fair value, mark-to-market on non-marketable strategic investments.
+- **Macro and geographic exposure changes** — newly disclosed country / region risk (sanctions, regulatory changes, demand shifts), changes in geographic revenue mix, shifts in disclosed currency exposure, customer-concentration changes by geography.
+- **Customer concentration and major customer dynamics** — disclosed top-customer revenue share, gain or loss of large customers, contract renewals / non-renewals, large multi-year deal signings.
+- **Supply chain, sourcing, and procurement** — disclosed supply constraints, supplier concentration, inventory pre-builds against tariff or sourcing risk, cost-input changes (commodity, labor, freight), tariff exposure quantification.
+- **ESG, governance, or reputational items** — only if material and disclosed (data breaches, safety incidents, governance disputes, activist involvement, proxy fight outcomes). Avoid commenting unless the company itself surfaced it or it's clearly material.
+- **Anything material from analyst Q&A not already captured** — sometimes the most important quarter-defining exchanges happen in Q&A rather than prepared remarks. If an analyst question yielded a meaningful disclosure (or a meaningful refusal to disclose), capture it here even if the topic is awkward to fit elsewhere.
+
+##### Output guidance
+
+Keep this section terse. For each item, write:
+- **What it is** (1 sentence)
+- **Why it matters** (1 sentence on thesis impact or directional read)
+- **Quantification if disclosed** (numbers, dates, expected timing)
+- **Flag for follow-up** if it warrants tracking in coming quarters
+
+If nothing material is captured this quarter, write "Nothing material beyond what's covered in 3a–3h this quarter" and move on. Do not pad this section with restated points from earlier sections — its value is precisely in catching what would otherwise be missed.
 
 ---
 
@@ -309,16 +589,80 @@ End with a 3–5 sentence synthesis:
 - What's the most important takeaway for the investment thesis?
 - What are 1–2 things to watch in coming quarters?
 
+If the company module loaded in Step 5 defines its own Bottom Line (e.g. `mu.md` M11), write that version here instead — one bottom line per report (see the single-home rule in Step 5).
+
 ---
 
 ## Output Format
 
+**Deliverable: a single self-contained HTML file, saved inside the company's own folder.** The final report must be an `.html` file saved into the **per-ticker subfolder** within the user's workspace (e.g. `<workspace>/GOOG/GOOG_Q1_2026_Earnings_Analysis.html`, not at the workspace root). Markdown is the intermediate authoring format, but the user-facing deliverable is always an HTML file and it always lives next to the source documents for that company.
+
+Structure of the report itself:
+
 - Start with **Company Context** (2–3 sentences)
 - Then the **Scorecard table**
-- Then **Detailed Sections** (3a through 3i) with clear headers
-- End with **Bottom Line**
+- Then the **Operating Trend Charts** (Step 2b), directly after the scorecard
+- Then **Detailed Sections** (3a–3h, then 3j; 3i is retired) with clear headers — 3c renders IOMA and ROIC together as the key return metrics
+- Then **Bottom Line**
+- Then any industry / company / valuation module sections (per Step 5)
+- End with the **Condensed Source Appendix** (Step 6) — always the last section of the report
 - Use tables where data is comparative (segments, guidance)
-- Be concise within sections — prioritize insight over exhaustive description
+- Be concise within sections — prioritize insight over exhaustive description. The one deliberate exception is the Condensed Source Appendix, which is long by design (see Step 6)
+
+### How to produce the HTML
+
+1. **Identify the per-ticker folder.** The user's workspace typically already contains a subfolder named after the ticker (e.g. `GOOG/`, `META/`, `MSFT/`) holding that company's source PDFs. The output HTML and any intermediate markdown belong inside that subfolder. If a per-ticker folder does not exist for the company, create one (`mkdir -p <workspace>/<TICKER>/`) before saving.
+
+2. Author the full report as a markdown file inside the per-ticker folder (e.g. `<workspace>/GOOG/GOOG_Q1_2026_Earnings_Analysis.md`) — this is your working draft and lets you edit iteratively. Insert the Step 2b chart block (the `--md` output of `scripts/trend_charts.py`) under the 2b heading; pandoc passes the raw-HTML fence through untouched.
+
+3. **Replace signal tokens with HTML badge spans before conversion.** In the scorecard table (Step 2), the source markdown should use plain text tokens like `[+]` / `[~]` / `[-]`, or words like `Beat` / `In-line` / `Miss`. Before piping to pandoc, replace those tokens with inline HTML spans so they render as color-coded pill badges in the final HTML:
+
+   - `[+]` or `Beat` → `<span class="badge-pos">Beat</span>` (green)
+   - `[~]` or `In-line` → `<span class="badge-mid">In-line</span>` (amber)
+   - `[-]` or `Miss` → `<span class="badge-neg">Miss</span>` (red)
+   - `context only` or `n/a` → `<span class="badge-neu">—</span>` (neutral grey)
+
+4. Convert markdown to HTML using `pandoc` with the standalone flag and an embedded CSS header, writing the HTML into the **same per-ticker folder**:
+
+   ```bash
+   pandoc <workspace>/<TICKER>/INPUT.md \
+     -o <workspace>/<TICKER>/OUTPUT.html \
+     --standalone \
+     --toc --toc-depth=2 \
+     --metadata title="<TICKER> <PERIOD> Earnings Analysis" \
+     -H /tmp/earnings_style.html
+   ```
+
+   Where `/tmp/earnings_style.html` is a header-include file containing the `<style>` block from step 5 below. Alternatively pass the CSS inline via `--include-in-header=<file>` or as a heredoc.
+
+5. **Required HTML features (bake these into the CSS / template):**
+
+   - **Self-contained single file** — embed all CSS inline via `<style>` in the document head. **No** external stylesheets, **no** CDN dependencies. The file must open and render correctly fully offline. Pandoc's `--standalone` flag handles the wrapper; the `-H` header-include carries the CSS.
+   - **Sticky table of contents with anchor links** — pandoc's `--toc --toc-depth=2` generates a navigable TOC. Style it so it sticks to the left side at desktop widths (`position: sticky; top: 1rem;` inside a left column) and collapses to a top section at narrow widths. Each TOC entry is an anchor link to the corresponding section.
+   - **Color-coded signal badges** — the `.badge-pos` / `.badge-mid` / `.badge-neg` / `.badge-neu` classes render as small rounded pills with appropriate background colors. Use accessible color contrast (e.g. dark text on light-tinted backgrounds, or white text on saturated backgrounds).
+
+6. **Standard CSS to embed** (minimum):
+
+   - Body width capped around 1100–1200px, centered, with comfortable line-height (~1.6) and a clean sans-serif system font stack (e.g. `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`)
+   - Two-column layout at viewport widths ≥ 1000px: left sticky TOC (~220px wide), right main content. Single column on narrower widths.
+   - Table styling — full-width comparative tables with light row striping, subtle borders, padding ~6px 10px per cell, and aligned numeric columns (`text-align: right` for $, %, and bps columns)
+   - Section headings (`h1` / `h2` / `h3`) with a clear hierarchy. Add `scroll-margin-top` so anchor-link jumps don't hide headings under the TOC bar.
+   - Signal badge classes — small rounded pill, padding `2px 8px`, bold weight, with:
+     - `.badge-pos` — green background (`#d4edda`) with dark green text (`#155724`)
+     - `.badge-mid` — amber background (`#fff3cd`) with dark amber text (`#856404`)
+     - `.badge-neg` — red background (`#f8d7da`) with dark red text (`#721c24`)
+     - `.badge-neu` — light grey background (`#e9ecef`) with dark grey text (`#495057`)
+   - Code blocks and inline code use a monospace stack with a subtle background tint
+
+   A minimum working header-include can be assembled inline at conversion time; check the rendered HTML opens cleanly in a browser before sharing.
+
+7. **Strip or replace any other emoji.** The point of HTML output is precise color control via CSS — render signals as badges (above), not as emoji 🟢🟡🔴. Replace any other emoji with text equivalents or HTML entities.
+
+8. Save the HTML as the final deliverable inside the per-ticker folder. The intermediate markdown file may be retained alongside it for future edits, but the HTML is the file the user is shown.
+
+9. Share with the user via `present_files` pointing at the HTML (inside the per-ticker folder), not the markdown.
+
+**Naming convention:** `<TICKER>_<PERIOD>_Earnings_Analysis.html` (e.g. `GOOG_Q1_2026_Earnings_Analysis.html`). Both the markdown intermediate and the HTML should follow this pattern so the analysis sits next to its source documents and is easy to find.
 
 ---
 
@@ -333,14 +677,45 @@ Use the company name, ticker, or document content to classify the industry. If a
 
 | Industry | Trigger keywords / examples | Module file |
 |---|---|---|
-| Telecom | wireless, postpaid, ARPU, fiber, FWA, spectrum, 5G | `modules/telecom.md` |
+| Telecom (service providers / operators only — **not** network-equipment vendors such as Nokia or Ericsson, whose releases also mention 5G and spectrum; a vendor with a company module never loads `telecom.md`) | wireless, postpaid, ARPU, fiber, FWA, spectrum, 5G | `modules/telecom.md` |
 
 ### Company-specific modules (read if the company matches)
 
 | Company | Ticker | Module file |
 |---|---|---|
+| Aehr Test Systems (order-book and customer-pipeline tracker: backlog roll-forward and guide coverage; prospect stage ladder from evaluation to repeat production orders, with stall and disclosure-fade rules; order ledger and tiered win crediting — award / PO / revenue / repeat; three standing trackers every print — consumables vs equipment sales, customer concentration and diversification, and capacity vs orders with a SUFFICIENT / TIGHT / CONSTRAINED verdict; fiscal year-end moved to late June from FY27, so YoY comparisons are calendar-shifted — see the Definitions table) | AEHR | `modules/aehr.md` |
+| Airbnb | ABNB | `modules/abnb.md` |
+| Affirm Holdings | AFRM | `modules/afrm.md` |
+| Alphabet | GOOGL / GOOG | `modules/googl.md` |
+| Amazon | AMZN | `modules/amzn.md` (also loads `modules/amzn-analyst-trackers.md`) |
+| AppLovin | APP | `modules/app.md` |
 | AT&T | T | `modules/att.md` |
+| Broadcom | AVGO | `modules/avgo.md` |
 | Carvana | CVNA | `modules/cvna.md` |
+| Chime Financial | CHME | `modules/chime.md` |
+| DICK'S Sporting Goods (two-business tracker: core DICK'S intact + Foot Locker inflection stage ladder; cross-examines attributions vs Academy / JD North America / Nike — fetch or ask Yi for same-quarter peer prints; see DKS7a) | DKS | `modules/dks.md` |
+| Duolingo | DUOL | `modules/duol.md` |
+| Marvell Technology | MRVL | `modules/mrvl.md` |
+| Meta Platforms | META | `modules/meta.md` |
+| Microsoft | MSFT | `modules/msft.md` |
+| Micron Technology | MU | `modules/mu.md` |
+| Molina Healthcare | MOH | `modules/moh.md` |
+| Netflix | NFLX | `modules/nflx.md` |
+| Nokia (three-lens tracker: NVIDIA partnership / AI-RAN stage ladder, AI & Cloud optical + IP engine, mature Mobile Infrastructure health — plus a Huawei-replacement / trusted-vendor tracker (NK8); cross-examines attributions vs Ericsson / Ciena / Cisco–Arista — fetch or ask Yi for same-quarter peer prints; see NK5a; does **not** load `telecom.md`) | NOK / NOKIA.HE | `modules/nokia.md` |
+| Oracle (buildout tracker — output = AI buildout status + industry signals, not an equity verdict) | ORCL | `modules/orcl.md` |
+| Otis Worldwide (turnaround tracker + industry cross-examination — ask Yi for same-quarter KONE and Schindler materials; see OT6a) | OTIS | `modules/otis.md` |
+| Philip Morris International | PM | `modules/pm.md` |
+| Roblox | RBLX | `modules/rblx.md` |
+| Reddit | RDDT | `modules/rddt.md` |
+| Rocket Companies (acquisition-integration tracker: Redfin + Mr. Cooper synergy ledger, cost-synergy P&L test and integration stage ladder; market-share quality test — earned / acquired / bought; ROE replaces ROIC per the 3c-2 financials exception; IOMA on Adj EBITDA; cross-examines vs MBA industry volume and UWM / PennyMac / Zillow — fetch or ask Yi for same-quarter peer prints; see RK7) | RKT | `modules/rkt.md` |
+| Samsung Electronics | 005930.KS | `modules/samsung.md` |
+| SanDisk | SNDK | `modules/sndk.md` |
+| SK hynix | 000660.KS | `modules/skhynix.md` |
+| SpaceX | SPCX | `modules/spcx.md` |
+| Spotify | SPOT | `modules/spot.md` |
+| Synopsys (three-pillar tracker: competitive position vs Cadence and Siemens EDA arena by arena — EDA, hardware verification, IP, simulation, AI — with relative-spread table and claim ledger; weak-spot register led by design IP and Factory 2; Investor Day FY27 / FY30 scorecard with Ansys synergy ledger; fetch or ask Yi for the paired-quarter Cadence and Siemens prints — see SN2a) | SNPS | `modules/snps.md` |
+| TSMC (context-only — TW exclusion; output = industry supply/demand signals) | 2330.TT / TSM | `modules/tsmc.md` |
+| Unity Software | U | `modules/unity.md` |
 
 ### Universal modules (load for every earnings analysis)
 
@@ -348,23 +723,112 @@ Use the company name, ticker, or document content to classify the industry. If a
 |---|---|---|
 | Valuation | Always — load for every earnings analysis | `modules/valuation.md` |
 
+### Business-segment modules (load when triggered by a company-specific module)
+
+These modules cover analytical structures that are shared across multiple companies for a specific business segment. They are **not** loaded based on the company itself, but are referenced from within company-specific modules when a relevant segment exists.
+
+| Segment module | Triggered by | Module file |
+|---|---|---|
+| Cloud / Hyperscaler | Currently `googl.md`, `msft.md`, `amzn.md`, `orcl.md`. Future: other hyperscaler-relevant modules | `modules/cloud.md` |
+| AI Infrastructure Buildout Tracker | Currently `orcl.md`, `spcx.md`, and `googl.md` (partial — B-1/B-2/B-6/B-7 subset, equity-relevant). Future: neocloud modules (CoreWeave, Nebius, and similar GPU-cloud pure-plays), and other hyperscaler modules where a deeper buildout read is wanted | `modules/ai-buildout.md` |
+
 ### Routing logic
 1. **Always** load `modules/valuation.md` — it runs for every company.
 2. Check for a **company-specific module** — if one exists, read it. It may override or extend the industry module.
 3. If no company-specific module exists but an **industry module** matches, read that instead.
-4. If neither applies, complete only the core 8-section analysis + valuation.
+4. **If a loaded module references a business-segment module** (e.g. `googl.md` references `cloud.md`), load that segment module as well.
+5. If neither company nor industry module applies, complete only the core analysis (3a–3h and 3j) + valuation.
 
 ### Output order
-Core sections (1–4) → Bottom Line → Industry/Company module sections → Valuation module
+Core sections (1–4) → Bottom Line → Industry/Company module sections → Valuation module → Condensed Source Appendix (Step 6, always last)
 
-When a module is loaded, append its output as clearly labelled additional sections — do not replace any core sections.
+When a module is loaded, append its output as clearly labelled additional sections — do not replace any core sections, with one exception: **if the company module defines its own Bottom Line, that section replaces core Step 4** and is written once, in Step 4's slot. A report never carries two bottom lines.
+
+### Single-home rule (anti-bloat — applies to every core section and every module)
+
+Each fact, table, number, and interpretive point appears **exactly once** in the report, in the section that owns it. Every other section that needs it refers to it by section ID ("per 3d", "per M4") rather than restating it. Concretely:
+
+- **Tables render once.** If a module's table would duplicate a core table (a segment table vs 3d, a guidance table vs 3e, an inventory or capex line vs 3f/3g), the core section renders the table — with any extra rows or columns the module asks for — and the module contributes only its reads under or after it. Conversely, if the module's decomposition is richer than the core template, render the richer version in the core slot and skip the core stub.
+- **Reads live with their owner.** A recurring concept (a flip-signal, a trade ratio, a price-vs-mix decomposition, a definition) is explained in one section; other sections cite it. Module "Reads" bullets must not re-explain a point another section already made.
+- **Catch-alls merge.** A module's catch-all overlay is folded into core 3j as additional prompts for the same list — never rendered as a second catch-all section. An item that already has an owning section (in core or the module) is not repeated in 3j.
+- **The bottom line does not re-narrate.** Step 4 (or the module bottom line that replaces it) gives verdicts with a one-line evidence pointer per pillar, not a rerun of the analysis.
+- **Reference anchors are data, not prose.** Last-print numbers a module carries for context live in one dated block at the top of the module and are not re-quoted inside sections.
+- **Exceptions:** the Scorecard (Step 2) deliberately previews headline figures, the Operating Trend Charts (Step 2b) plot figures that 3a, 3b and 3e own, and the Condensed Source Appendix (Step 6) deliberately mirrors the source documents in full. All three may repeat numbers. Nothing else may. The charts' trajectory bullets are the one read 2b owns.
+
+Before finalising, do a pass for the same number or the same sentence appearing in two analytical sections; if found, delete the copy that is not in the owning section and replace it with a reference.
+
+---
+
+## Step 6 — Condensed Source Appendix (Press Release & Transcript)
+
+**Always the final section of the report** — placed after the Bottom Line, after any industry/company module sections, and after the valuation module. Nothing comes after it.
+
+### Purpose
+
+Sections 3a–3j extract and analyze, and are by design selective. This appendix is the robust catch-all behind them: a **condensed rendition of the full press release and full transcript** that preserves every detail and fine point while stripping the fluff. A reader who studies only this appendix should come away knowing everything the original documents said — in materially fewer words.
+
+**This is condensation, not summarization.** Compression comes exclusively from deleting filler, never from omitting substance. When in doubt, keep it. This will usually be the longest section of the report — that is by design and is not a problem.
+
+### What to cut (fluff)
+
+- Operator remarks and call mechanics (queue instructions, "please stand by", replay/webcast details)
+- Pleasantries and congratulations ("thanks for taking my question", "great quarter", "congrats on the results")
+- Greetings, sign-offs, and hand-off transitions ("with that, I'll turn it over to…", "hopefully that helps", "back to you, operator")
+- Safe-harbor / forward-looking-statement recitations and standard non-GAAP boilerplate paragraphs
+- "About [Company]" boilerplate, IR contacts, dial-in and webcast logistics
+- Verbal filler, false starts, and within-exchange repetition (the same point restated twice in one answer collapses to once)
+- **The financial statement tables** — income statement, balance sheet, and cash flow tables are excluded from this appendix for now (narrative content only; may be revisited later)
+
+### What must survive (details)
+
+- **Every number** — dollars, percentages, bps, units, counts, dates, timeframes — with qualifiers intact ("approximately", "at least", "more than", "roughly", "north of"). Qualifiers change the meaning of a number and are never fluff.
+- **Every named entity** — products, customers, partners, suppliers, competitors, geographies, plants/fabs, executives, analyst names and firms.
+- **Every substantive claim** — demand and pricing commentary, capacity and capex color, competitive remarks, product roadmap points, customer-behavior observations, risks management itself raised.
+- **Load-bearing exact wording** — rewrite freely by default, but where the phrasing itself is the information (a carefully constructed guidance sentence; characterizations like "modest", "meaningfully", "line of sight"), keep the original words, in quotes if useful.
+- **Non-answers** — where management declined, deflected, or answered a different question, record that explicitly ("declined to quantify", "reiterated prior framing; did not address the timing part of the question"). A dodge is a detail, not fluff.
+
+### Structure
+
+Render the appendix as three parts, in this order. Give each part its own level-2 heading prefixed "Appendix:" so all three appear grouped at the bottom of the sticky TOC (which is built at `--toc-depth=2`).
+
+#### Appendix Part 1 — Press Release (condensed)
+
+Mirror the press release's own structure with subheads: headline results → attributed management quotes (condensed) → business and segment highlights → operational metrics/KPIs → guidance statements → other announcements (dividend, buyback, M&A, leadership, etc.). Condense narrative paragraphs into dense bullets or tight prose. Skip the financial statement tables entirely, per the exclusion above.
+
+#### Appendix Part 2 — Prepared Remarks (condensed)
+
+One block per speaker, in speaking order, labelled with name and title (e.g. **CEO — Jane Smith**). Condense each speaker's remarks so that every substantive point and every number survives. Dense bullets work well for number-heavy CFO walk-throughs; tight prose works well for narrative CEO sections. Strip openings, thank-yous, and transitions. Do **not** deduplicate against Part 1 — if the CFO re-reads press-release figures, they appear here too; each part is a faithful mirror of its own source document (and with the tables excluded from Part 1, the CFO's recitation is often where those figures get captured).
+
+#### Appendix Part 3 — Q&A (condensed and rewritten)
+
+Reproduce **every exchange, in original call order**, numbered. Rewrite both questions and answers for concision — verbatim transcription is not the goal — but lose nothing substantive. Per exchange:
+
+**Q[n] — [Analyst name], [Firm]**
+- **Q:** condensed question. Multi-part questions keep every part.
+- **A ([CEO / CFO / exec name]):** condensed answer carrying every data point, qualitative signal, hedge, and refusal. If multiple executives answer, label each portion. If a part of the question went unanswered, say so.
+
+Keep analyst follow-ups grouped inside the same numbered exchange. Attribute answers to the correct executive — who fields a question (CEO vs CFO vs segment head) is itself information. If the call ends with CEO closing remarks, condense them as a short final block after the last exchange.
+
+### Style rules
+
+- **Zero analysis.** No interpretation, no "this suggests", no signal badges, no editorial framing — the analytical read lives in 3a–3j and the modules. This appendix is faithful condensation only.
+- Neutral, compact register: short declarative sentences and dense bullets.
+- Preserve the original ordering within each part; do not re-sort content thematically. Order is part of the record (what management led with, what analysts asked first).
+
+### Calibration — the keep/cut test
+
+Before cutting anything, ask: **would a reader of only this appendix lose any information through this cut?** If yes, keep it; if no, cut it. As a rough sanity check, expect the condensed Q&A to run on the order of one-third to one-half of the original word count, and prepared remarks around half — if a part has shrunk to a tenth of the original, it has been summarized, not condensed, and detail has been lost. Completeness always beats hitting a compression ratio.
 
 ---
 
 ## Notes
 
-- If slides or transcript are not provided, note what's missing and proceed with available documents
+- The press release / shareholder letter and the transcript are **must-have** (per the Inputs section). If either is missing, stop at Step 0 and ask the user. The presentation is optional; note its absence and proceed.
 - If a metric is not disclosed, say so rather than leaving a blank
 - For non-US companies, note currency and any FX impact on growth rates
 - IOMA is Yi's custom framework — always run it unless the user says to skip it
+- The Operating Trend Charts (Step 2b) run for every company, right after the scorecard. They cover five actual quarters plus the guided quarter, one chart per item, with an FY panel when FY guidance exists. Missing history shows as "n/a" and never blocks the report. Save `<PREFIX>_<PERIOD>_Trend_Data.json` with the report
+- ROIC (3c-2) is a standing core metric, run alongside IOMA for every company unless the user says to skip it; financials substitute ROE per 3c-2. It is always computed on a normalized basis — one-time effects removed from operating income, the tax rate, and invested capital in both periods, with the reconciliation shown
 - Always check for an applicable module — industry or company-specific — before finalising output
+- Step 0 (Document Acquisition & Integrity Check) is **not optional** — always locate/acquire the must-haves first (0a), stop if either cannot be obtained, and always summarize results to the user before starting analytical work
+- The Condensed Source Appendix (Step 6) always closes the report; it currently **excludes the financial statement tables** (narrative content only — may be revisited later)
