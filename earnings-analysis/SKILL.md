@@ -176,7 +176,7 @@ The core sections compare this quarter with the prior-year quarter. This section
 6. **Operating income** (operating margin), on the basis the company guides. If OI is not guided, use the IOMA basis: adjusted by default, unless a module sets a convention (e.g. MSFT uses GAAP). When that basis is non-GAAP, add a second chart for GAAP operating income.
 7. **Adjusted EBITDA**, only when the company guides or headlines it instead of operating income.
 
-A company module may add items to the end of the grid, such as a segment or a KPI. The same rules apply.
+A company module may add items to the end of the grid, such as a segment or a KPI. The same rules apply. A module may also define its own chart grid in a separate `_Trend_Data.json` file that renders inside the module section that owns it (e.g. per-unit costs or velocity ratios); ratio and percentage KPIs use the item-level `fmt` and `secondary` fields documented in the script header.
 
 **Basis rule.** Every column in a chart uses one basis: the basis of the guidance plotted on it. If the guide is non-GAAP, every actual in that chart is non-GAAP too, taken from the reconciliation tables. Never mix bases in one chart.
 
@@ -702,6 +702,7 @@ Use the company name, ticker, or document content to classify the industry. If a
 | Molina Healthcare | MOH | `modules/moh.md` |
 | Netflix | NFLX | `modules/nflx.md` |
 | Nokia (three-lens tracker: NVIDIA partnership / AI-RAN stage ladder, AI & Cloud optical + IP engine, mature Mobile Infrastructure health — plus a Huawei-replacement / trusted-vendor tracker (NK8); cross-examines attributions vs Ericsson / Ciena / Cisco–Arista — fetch or ask Yi for same-quarter peer prints; see NK5a; does **not** load `telecom.md`) | NOK / NOKIA.HE | `modules/nokia.md` |
+| Opendoor Technologies (iBuyer velocity-and-spread tracker built on Yi's five priorities: 1P market penetration with a coverage-adjusted share test and an earned / coverage-only / bought verdict; ancillary services (title, escrow, Doma closings, Opendoor Home Loans) and 3P development, both on a P0–P4 product stage ladder that credits only primary disclosure; inventory clearing speed with an inventory roll-forward, aged-count and ramp-distortion rule and a FASTER / HOLDING / SLOWING verdict; house purchase speed with contract → close → backlog fall-out math; per-home cost tracker (Yi's sixth priority) and a velocity & carrying-cost grid, both charted as five-quarter trends with an IMPROVING / FLAT / DETERIORATING cost verdict — see OD6a / OD4f; IOMA on Adj EBITDA plus a contribution-basis row; cross-examines vs Offerpad and housing data — see OD8) | OPEN | `modules/open.md` |
 | Oracle (buildout tracker — output = AI buildout status + industry signals, not an equity verdict) | ORCL | `modules/orcl.md` |
 | Otis Worldwide (turnaround tracker + industry cross-examination — ask Yi for same-quarter KONE and Schindler materials; see OT6a) | OTIS | `modules/otis.md` |
 | Philip Morris International | PM | `modules/pm.md` |

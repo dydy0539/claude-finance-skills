@@ -22,6 +22,8 @@ JSON schema (values are in `unit` of `currency`; null = not available):
   "guide_period": "Q4 26",                            # label of the guided quarter, or null
   "fy": {"prior_label": "FY25", "guide_label": "FY26"},        # only if any item has FY guidance
   "sources": {"Q3 25": "file name", ...},             # where each period's values come from
+  "table_unit": "homes, K",                           # optional: unit label for the data-table header
+                                                      #   (default: currency symbol + unit; "NONE" -> unit)
   "items": [{
      "id": "revenue", "label": "Revenue", "basis": "GAAP",
      "role": "revenue" | "bookings" | "profit" | "cost",
@@ -33,11 +35,20 @@ JSON schema (values are in `unit` of `currency`; null = not available):
                "note": "how it was derived / basis"},       # next-quarter guide, optional
      "fy": {"prior_actual": x, "prior_one_time": 0?, "low": x, "high": y, "mid": z?,
             "one_time": 0?, "prior_guide_mid": z?, "note": "..."},   # FY guide, optional
-     "notes": ["footnote", ...]
+     "notes": ["footnote", ...],
+     # optional, for KPI / ratio charts (module-defined grids); omit for ordinary money lines:
+     "fmt": "money" | "ratio" | "pct" | "days",   # value labels: money (default, currency+unit),
+                                #   ratio "1.7x", pct "18.0%" (values given in percent points), days "218d"
+     "decimals": 1,             # optional, ratio / pct / days label precision
+     "suffix": "x",             # optional, ratio / days label suffix
+     "secondary": "yoy" | "delta" | "margin" | "pct_rev" | "none",   # optional override of the
+                                #   role default; delta = change vs prior-year quarter (pts for pct)
+     "row_label": "row: ..."    # optional override of the card subtitle's row description
   }]
 }
-Secondary row: revenue/bookings -> YoY growth; profit -> margin on revenue; cost -> % of revenue.
-Margins use the item with id "revenue" (recurring values; guide midpoints for guide columns).
+Secondary row: revenue/bookings -> YoY growth; profit -> margin on revenue; cost -> % of revenue,
+unless the item sets "secondary". Margins / % of revenue use the item with id "revenue"
+(recurring values; guide midpoints for guide columns).
 """
 import argparse, html, json, math, sys
 
@@ -56,6 +67,45 @@ CUR_SYM = {'USD': '$', 'EUR': '€', 'GBP': '£', 'JPY': '¥', 'CNY': '¥', 'RMB
            'TWD': 'NT$', 'HKD': 'HK$', 'CHF': 'CHF ', 'SEK': 'SEK ', 'DKK': 'DKK ', 'INR': '₹',
            'CAD': 'C$', 'AUD': 'A$', 'BRL': 'R$', 'NONE': ''}
 SECONDARY = {'revenue': 'YoY', 'bookings': 'YoY', 'profit': 'Margin', 'cost': '% rev'}
+ROLE_MODE = {'revenue': 'yoy', 'bookings': 'yoy', 'profit': 'margin', 'cost': 'pct_rev'}
+MODE_LABEL = {'yoy': 'YoY', 'delta': 'YoY Δ', 'margin': 'Margin', 'pct_rev': '% rev', 'none': ''}
+MODE_ROW = {'yoy': 'row: YoY growth', 'delta': 'row: change vs prior-year quarter',
+            'margin': 'row: margin on revenue', 'pct_rev': 'row: % of revenue', 'none': ''}
+
+
+def sec_mode(item):
+    m = item.get('secondary') or ROLE_MODE.get(item.get('role', 'revenue'), 'yoy')
+    if m not in MODE_LABEL:
+        raise SystemExit(f"item {item.get('id')}: unknown secondary {m!r}")
+    return m
+
+
+def value_fmt(item, fmt):
+    """Label formatter for one item: money (default) or a ratio / pct / days KPI."""
+    kind = item.get('fmt', 'money')
+    if kind == 'money':
+        return fmt.money
+    d = item.get('decimals', 0 if kind == 'days' else 1)
+    suf = item.get('suffix', {'ratio': 'x', 'pct': '%', 'days': 'd'}.get(kind, ''))
+    if kind not in ('ratio', 'pct', 'days'):
+        raise SystemExit(f"item {item.get('id')}: unknown fmt {kind!r}")
+
+    def f(v):
+        if v is None:
+            return 'n/a'
+        t = f'{abs(v):,.{d}f}{suf}'
+        return ('−' + t) if v < 0 else t
+    return f
+
+
+def delta_fmt(item, fmt):
+    """Signed change vs prior-year quarter, in the item's own unit (pts for pct)."""
+    kind = item.get('fmt', 'money')
+    if kind == 'money':
+        return lambda x: ('+' if x >= 0 else '−') + fmt.money(abs(x))
+    d = item.get('decimals', 0 if kind == 'days' else 1)
+    suf = ' pts' if kind == 'pct' else item.get('suffix', {'ratio': 'x', 'days': 'd'}.get(kind, ''))
+    return lambda x: ('+' if x >= 0 else '−') + f'{abs(x):,.{d}f}{suf}'
 
 W, H = 400, 272            # viewBox; constant so every card renders text at the same size
 W_WIDE = 815               # cards with a full-year panel span two grid columns (same text scale)
@@ -192,23 +242,30 @@ def chart_svg(idx, item, data, fmt, rev_item):
                            prior_mid=fy.get('prior_guide_mid')))
 
     # ---- secondary metric --------------------------------------------------------------
-    sec_lbl = SECONDARY.get(role, '')
+    mode = sec_mode(item)
+    sec_lbl = MODE_LABEL[mode]
+    vf = value_fmt(item, fmt)
+    dfmt = delta_fmt(item, fmt)
     rev_g = mid_of(rev_item.get('guide')) if rev_item else None
     rev_fy = rev_item.get('fy') if rev_item else None
 
     def secondary(c):
         r = c['rec']
+        if mode == 'none':
+            return ''
         if r is None:
             return '—'
-        if role in ('revenue', 'bookings'):
+        if mode in ('yoy', 'delta'):
             if c['panel'] == 'fy':
-                if c['kind'] == 'guide' and fycols and fycols[0]['rec']:
+                if mode == 'yoy' and c['kind'] == 'guide' and fycols and fycols[0]['rec']:
                     return pct(r / fycols[0]['rec'] - 1, True)
                 return '—'
             if c['kind'] == 'act':
                 base = py[c['i']] if py else (rec[c['i'] - 4] if c['i'] - 4 >= 0 else None)
             else:
                 base = rec[n - 4] if n - 4 >= 0 else None
+            if mode == 'delta':
+                return dfmt(r - base) if base is not None else '—'
             return pct(r / base - 1, True) if base else '—'
         # margin / % of revenue
         if c['panel'] == 'fy':
@@ -272,7 +329,7 @@ def chart_svg(idx, item, data, fmt, rev_item):
             else:
                 guide = c['kind'] == 'guide'
                 # an item too small to change the printed figure is not drawn (it stays in the notes and data table)
-                same = (rep is None) or (abs(rep - rc) < 1e-9) or fmt.money(rep) == fmt.money(rc)
+                same = (rep is None) or (abs(rep - rc) < 1e-9) or vf(rep) == vf(rc)
                 if same:
                     segs = [(0, rc, 'solid')]
                 elif (rep >= 0) == (rc >= 0):
@@ -305,9 +362,9 @@ def chart_svg(idx, item, data, fmt, rev_item):
                     pm = y(c['prior_mid'])
                     px = cx + bw / 2 + 7
                     out.append(f'<path d="M{px:.1f},{pm - 4.5:.1f}l4.5,4.5l-4.5,4.5l-4.5,-4.5Z" fill="{INK2}" stroke="{SURFACE}" stroke-width="1.5"/>')
-                    tip.append(f"prior quarter's FY guide midpoint {fmt.money(c['prior_mid'])}")
-                lab = fmt.money(rc)
-                rep_lab = None if same else 'rep. ' + fmt.money(rep)
+                    tip.append(f"prior quarter's FY guide midpoint {vf(c['prior_mid'])}")
+                lab = vf(rc)
+                rep_lab = None if same else 'rep. ' + vf(rep)
                 if rc >= 0:
                     ty = y(top_v) - 5
                     out.append(f'<text x="{cx:.1f}" y="{ty:.1f}" text-anchor="middle" class="tc-val">{esc(lab)}</text>')
@@ -320,16 +377,17 @@ def chart_svg(idx, item, data, fmt, rev_item):
                         out.append(f'<text x="{cx:.1f}" y="{ty + 11:.1f}" text-anchor="middle" class="tc-rep">{esc(rep_lab)}</text>')
                 if guide:
                     if c.get('lo') is not None and c.get('hi') is not None and c['lo'] != c['hi']:
-                        tip.append(f"range {fmt.money(c['lo'])}–{fmt.money(c['hi'])}, midpoint {fmt.money(rep)}")
+                        tip.append(f"range {vf(c['lo'])}–{vf(c['hi'])}, midpoint {vf(rep)}")
                     else:
-                        tip.append(f"point guide {fmt.money(rep)}")
+                        tip.append(f"point guide {vf(rep)}")
                     if c.get('gkind') == 'implied':
                         tip.append('implied (derived), not a direct guide')
                 else:
-                    tip.append(fmt.money(rep) + (' reported' if not same else ''))
+                    tip.append(vf(rep) + (' reported' if not same else ''))
                 if not same:
-                    tip.append(f"{fmt.money(rc)} ex one-time ({fmt.money(rep - rc)} one-time, hatched)")
-                tip.append(f"{sec_lbl}: {secondary(c)}")
+                    tip.append(f"{vf(rc)} ex one-time ({vf(rep - rc)} one-time, hatched)")
+                if sec_lbl:
+                    tip.append(f"{sec_lbl}: {secondary(c)}")
             # hit area + tooltip
             out.append(f'<rect x="{x0 + k * slot:.1f}" y="{TOP - 30}" width="{slot:.1f}" height="{PLOT_H + 36}" fill="transparent">'
                        f'<title>{esc(" · ".join(tip))}</title></rect>')
@@ -420,14 +478,14 @@ def render(data):
             used.add('hatch')
         svg, cols, fycols, secondary = chart_svg(idx, it, data, fmt, rev_item)
         sub = [it.get('basis', '')]
-        sub.append({'revenue': 'row: YoY growth', 'bookings': 'row: YoY growth',
-                    'profit': 'row: margin on revenue', 'cost': 'row: % of revenue'}.get(it.get('role', ''), ''))
+        sub.append(it.get('row_label', MODE_ROW[sec_mode(it)]))
+        vf = value_fmt(it, fmt)
         notes = list(it.get('notes') or [])
         g = it.get('guide')
         if g and data.get('guide_period'):
             gm = mid_of(g)
-            rng = (f"{fmt.money(g['low'])}–{fmt.money(g['high'])} (midpoint {fmt.money(gm)})"
-                   if g.get('low') is not None and g.get('high') is not None and g['low'] != g['high'] else fmt.money(gm))
+            rng = (f"{vf(g['low'])}–{vf(g['high'])} (midpoint {vf(gm)})"
+                   if g.get('low') is not None and g.get('high') is not None and g['low'] != g['high'] else vf(gm))
             word = 'Implied' if g.get('kind') == 'implied' else 'Guide'
             notes.insert(0, f"{word} {data['guide_period']}: {rng}" + (f" — {g['note']}" if g.get('note') else ''))
         fy = it.get('fy') if has_fy_guide(it) else None
@@ -435,12 +493,12 @@ def render(data):
             fl = data.get('fy') or {}
             fm = mid_of(fy)
             if fy.get('low') is not None and fy.get('high') is not None and fy['low'] != fy['high']:
-                s = f"{fl.get('guide_label', 'FY')} guide: {fmt.money(fy['low'])}–{fmt.money(fy['high'])} (midpoint {fmt.money(fm)})"
+                s = f"{fl.get('guide_label', 'FY')} guide: {vf(fy['low'])}–{vf(fy['high'])} (midpoint {vf(fm)})"
             else:
-                s = f"{fl.get('guide_label', 'FY')} guide: {fmt.money(fm)}"
+                s = f"{fl.get('guide_label', 'FY')} guide: {vf(fm)}"
             if fy.get('prior_guide_mid') is not None:
                 ch = fm - fy['prior_guide_mid']
-                s += f"; prior quarter's midpoint {fmt.money(fy['prior_guide_mid'])} ({'+' if ch >= 0 else '−'}{fmt.money(abs(ch))})"
+                s += f"; prior quarter's midpoint {vf(fy['prior_guide_mid'])} ({'+' if ch >= 0 else '−'}{vf(abs(ch))})"
             if fy.get('note'):
                 s += f" — {fy['note']}"
             notes.insert(1 if g else 0, s)
@@ -479,7 +537,9 @@ def render(data):
     hdr = ''.join(f'<th>{esc(l + (" guide" if k == "guide" else ""))}</th>' for pnl, k, l in colkeys)
     body = ''.join('<tr><td>' + esc(lbl) + '</td>' + ''.join(f'<td>{esc(r.get(ck, "—"))}</td>' for ck in colkeys) + '</tr>'
                    for lbl, r in table_rows)
-    tables = [f'<table><thead><tr><th>Item ({esc(fmt.sym.strip() or data.get("currency", ""))}{esc(data.get("unit", "M"))}, as reported)</th>'
+    cur = (data.get('currency') or '').upper()
+    tunit = data.get('table_unit') or ((fmt.sym.strip() or ('' if cur == 'NONE' else cur)) + data.get('unit', 'M'))
+    tables = [f'<table><thead><tr><th>Item ({esc(tunit)}, as reported)</th>'
               f'{hdr}</tr></thead><tbody>{body}</tbody></table>']
     src = data.get('sources') or {}
     src_html = ''
