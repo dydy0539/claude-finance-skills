@@ -15,7 +15,6 @@ The single-home rule (core SKILL.md, Step 5) applies: each fact, table, and inte
 | The Create↔Grow flywheel and the "not e-commerce" distinction vs APP | **Context** (one statement each) | U2, U5, U11 cite |
 | Grow segment table with Vector / IronSource / Strategic Grow rows | **core 3d** renders it in place of the core stub (U1 specifies rows and supplies reads) | — |
 | Vector growth cadence, run-rate target, technology evolution, post-integration performance reads | **U2** | U5 owns the integration mechanics; U10 the guide |
-| IronSource sunset and Supersonic divestiture status | **U3** | U9 points here for cash effects |
 | Create segment rows (reported, ex-non-strategic, non-strategic $, subscription growth) | **core 3d** (U4 specifies rows and supplies reads: Unity 6, pricing, China, Industry, new products) | — |
 | Runtime data integration mechanics (Developer Data Framework opt-in, timeline, measurement framework), Unity IAP, Audience Hub | **U5** | U2 points here |
 | Margin lines (Adj EBITDA, GAAP NI, Adj EPS, GAAP EPS, FCF) | **core 3b / 3g** (U6 supplies the GAAP-to-non-GAAP bridge and reads — no second table) | — |
@@ -52,13 +51,13 @@ Keep every hard-coded number here and nowhere else; update when a new print is a
 
 ## Unity Context
 
-Unity is the world's leading game engine and an emerging AI-powered advertising platform, in **two reportable segments**: **Create Solutions** (engine subscriptions and tools; Unity 6 the current release; China and Unity Industries as growth drivers — U4) and **Grow Solutions** (mobile-game advertising and monetization, undergoing a **critical platform transition** from the legacy IronSource Ad Network — sunset — to **Unity Vector**, the AI ad platform, with Supersonic publishing being divested — U1–U3). Management discloses **"Strategic Grow"** (Definitions) as the thesis-relevant growth metric.
+Unity is the world's leading game engine and an emerging AI-powered advertising platform, in **two reportable segments**: **Create Solutions** (engine subscriptions and tools; Unity 6 the current release; China and Unity Industries as growth drivers — U4) and **Grow Solutions** (mobile-game advertising and monetization, undergoing a **critical platform transition** from the legacy IronSource Ad Network — sunset — to **Unity Vector**, the AI ad platform, with Supersonic publishing being divested — U1–U2). Management discloses **"Strategic Grow"** (Definitions) as the thesis-relevant growth metric.
 
 **The Create↔Grow flywheel (stated once):** developers build on Unity (Create) → Unity gains runtime behavioral data → runtime data enhances Vector's targeting (Grow) → better advertiser outcomes → more ad revenue → developers earn more → more developers choose Unity. Runtime data integration into Vector (mechanics in U5) is **the single most important unpriced catalyst**; Unity is a two-sided platform, not a pure-play ad platform.
 
 **What Unity is NOT doing vs APP (stated once):** Unity is **not building an e-commerce advertising platform**. APP takes AXON to DTC merchants and Shopify/Amazon sellers as a new advertiser category; Unity's ad business stays **gaming-focused** — Vector is a mobile-gaming UA platform, and non-gaming expansion means **monetizing gaming audiences for brand/programmatic advertisers** via the Audience Hub (U5) across mobile, web, CTV. Unity sells access to gamers to brands; APP sells ad performance to e-commerce merchants. Keep the distinction in every competitive read.
 
-**Investment thesis — five pillars** (each owned by one section; verdicts in U12): (1) **Vector momentum & Grow transformation** (U1/U2/U3); (2) **Create stabilization & growth** — subscription recovery, Unity 6, China (U4); (3) **path to GAAP profitability** — closing the Adj EBITDA-to-GAAP gap via SBC normalization and cost discipline (U6/U7/U8); (4) **runtime data integration & platform convergence** (U5); (5) **competitive positioning** — engine (Unreal/Godot) and ads (APP/Meta) (U11 prompts, U12).
+**Investment thesis — five pillars** (each owned by one section; verdicts in U12): (1) **Vector momentum & Grow transformation** (U1/U2); (2) **Create stabilization & growth** — subscription recovery, Unity 6, China (U4); (3) **path to GAAP profitability** — closing the Adj EBITDA-to-GAAP gap via SBC normalization and cost discipline (U6/U7/U8); (4) **runtime data integration & platform convergence** (U5); (5) **competitive positioning** — engine (Unreal/Godot) and ads (APP/Meta) (U11 prompts, U12).
 
 ---
 
@@ -108,15 +107,7 @@ Core 3d renders the Unity segment table in place of the core stub, with Grow row
 
 ---
 
-## U3. IronSource & Supersonic Legacy Wind-Down
-
-Track the declining legacy businesses that mask Vector; this section should shrink to a footnote once transitions complete (dates, trajectory, and status in Reference Anchors).
-
-- **IronSource Ad Network** — sequential $ decline per quarter: accelerating, stable, or slowing toward zero; confirm only the direct network shut and the Exchange continues.
-- **Supersonic** — status each quarter: pending sale, completed, retained, or written down; revenue contribution if disclosed.
-- **Management framing** — Bromberg: "displacing commoditized lower-margin ad network revenue for deeply differentiated AI platform revenue" — a revenue-quality and margin-quality improvement; whether the mix shift is visible in cost of revenue is read in U7.
-
-**Reads:** IronSource immaterial = legacy drag complete, model simplifies (U1). Supersonic sale completed = pure engine + ad-platform company (analogous to APP post-Tripledot, engine retained). Sale delayed or written down = minor negative (limited buyer interest or impairment). After both complete, reduce this section to a single comp-distortion note for historical YoY.
+*(U3, IronSource & Supersonic Legacy Wind-Down, was retired on 2026-11-07. U4–U12 keep their numbers so references in earlier reports and tracking notes stay valid.)*
 
 ---
 
@@ -168,7 +159,7 @@ A trajectory-toward-profitability framework, directionally different from APP's 
 
 The 2024 restructuring (Reference Anchors) reset the cost base; the question is whether discipline holds while investing in Vector and AI.
 
-**Buckets:** **cost of revenue** — publisher payouts, ad hosting/cloud, delivery; track as % of revenue — where Vector's margin superiority over IronSource should show as the mix shifts (the revenue-quality shift management emphasizes; framing in U3). **R&D** — engine, Vector AI/ML, GenAI tools; the largest opex line and primary leverage indicator. **S&M** — direct sales, developer relations, ad-platform performance marketing. **G&A** — should decline post-restructuring. **Restructuring charges** — whether fully behind, or incremental actions from the IronSource sunset / Supersonic divestiture.
+**Buckets:** **cost of revenue** — publisher payouts, ad hosting/cloud, delivery; track as % of revenue — where Vector's margin superiority over IronSource should show as the mix shifts (the revenue-quality shift management emphasizes). **R&D** — engine, Vector AI/ML, GenAI tools; the largest opex line and primary leverage indicator. **S&M** — direct sales, developer relations, ad-platform performance marketing. **G&A** — should decline post-restructuring. **Restructuring charges** — whether fully behind, or incremental actions from the IronSource sunset / Supersonic divestiture.
 
 **Reads:** total opex % of revenue declining = leverage intact. R&D % stable/declining = AXON-equivalent efficiency; rising = investment cycle (Vector, GenAI, engine) — acceptable with roadmap milestones. New restructuring charges → wind-down driven or deeper operational issues?
 
@@ -194,7 +185,7 @@ Net-cash — a structural positive — but GAAP-unprofitable, so cash trajectory
 
 **Cash trajectory:** operating cash flow plus stock-plan proceeds drive the build; at current FCF run-rates Unity is self-funding with a substantial cushion.
 
-**Wind-down cash effects:** Supersonic divestiture proceeds; restructuring/severance cash from the IronSource sunset; net cash impact of legacy actions (status per U3).
+**Wind-down cash effects:** Supersonic divestiture proceeds; restructuring/severance cash from the IronSource sunset; net cash impact of legacy actions.
 
 **Reads:** cash growing + FCF expanding = no liquidity concern. Cash declining despite positive FCF → note settlement, M&A, restructuring cash. Conversion going live = dilution risk from the notes. New capital raise = unexpected — a large M&A opportunity or FCF deterioration not visible in Adj EBITDA.
 
@@ -221,7 +212,7 @@ Additional qualitative forward commentary to capture: Adj EBITDA margin expansio
 
 ## U11. U-Specific Prompts for the Core 3j Sweep
 
-Fold these into the single 3j list — no separate module catch-all section. Items that used to sit here and now have owners: Supersonic status → U3; new Strategic Grow / Vector disclosures → U1/Definitions; seasonality → Definitions; the APP e-commerce distinction → Context.
+Fold these into the single 3j list — no separate module catch-all section. Items that used to sit here and now have owners: new Strategic Grow / Vector disclosures → U1/Definitions; seasonality → Definitions; the APP e-commerce distinction → Context.
 
 - **Engine competition** — Unreal Engine (Epic; market-share commentary, feature parity on next-gen platforms) and Godot (open source; gaining share among indies, partly a reaction to the runtime-fee controversy) — GDC survey trends (latest in Reference Anchors); **developer sentiment / trust recovery** post-2023 runtime-fee controversy (Unity 6 adoption is the quantitative proxy, U4).
 - **Ad-side competition** — AppLovin/AXON (direct competitor in gaming UA; margin gap in Reference Anchors), Meta Audience Network (track whether management's dismissal of iOS pressure holds), Google AdMob (policy or feature changes affecting publisher relationships).
@@ -242,7 +233,7 @@ A five-row verdict table plus a short close. No re-narration.
 
 | Pillar | Verdict | Evidence (one line) | Ref |
 |---|---|---|---|
-| 1. Vector momentum & Grow transformation — mid-teens sequential (or better post-runtime-data); IronSource headwind fading on schedule; Strategic Grow accelerating; run-rate target on track; reported Grow cleanly reflecting Vector yet? | | | U1 / U2 / U3 / 3d |
+| 1. Vector momentum & Grow transformation — mid-teens sequential (or better post-runtime-data); IronSource headwind fading on schedule; Strategic Grow accelerating; run-rate target on track; reported Grow cleanly reflecting Vector yet? | | | U1 / U2 / 3d |
 | 2. Create stabilization & growth — subscription double digits; Unity 6 converting; China durable; pricing sticking; new products showing traction? | | | U4 / 3d |
 | 3. Path to GAAP profitability — Adj EBITDA margin on trajectory; GAAP loss narrowing; SBC % declining; quarters to breakeven; FCF conversion holding? | | | U6 / U7 / U8 / 3b / 3g |
 | 4. Runtime data & platform convergence — data in the model; measurable ROAS/targeting evidence; opt-in holding; IAP adding data; flywheel moving from conceptual to demonstrable? | | | U5 / U2 |

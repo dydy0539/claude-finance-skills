@@ -2,7 +2,15 @@
 
 Most recent updates first.
 
-## 2026-11-07 (latest) — OPEN module: per-home cost tracker (OD6a) and velocity trend grid (OD4f), charted; trend-chart script gains ratio / % KPIs
+## 2026-11-07 (later, latest) — Unity module: U3 (IronSource & Supersonic Legacy Wind-Down) retired
+
+Per Yi: remove section U3 from `modules/unity.md`.
+
+- **U3 removed.** A one-line retirement note sits in its slot. U4–U12 keep their numbers, as with core 3i, so references in earlier reports and the Unity tracking notes stay valid.
+- **Cross-references updated:** the ownership-map row for IronSource sunset / Supersonic status is gone; Context and pillar 1 now cite U1/U2; U7 no longer points to U3 for the revenue-quality framing; U9's wind-down cash line no longer cites "status per U3"; the U11 owner list drops "Supersonic status → U3"; the U12 pillar-1 Ref column reads U1 / U2 / 3d.
+- **Unchanged:** the IronSource and Supersonic lines in Reference Anchors (U1 and U9 still use them), IronSource rows in the Grow table (U1), the GAAP bridge amortization note (U6), the restructuring and wind-down cash items (U7, U9), and the IronSource / Supersonic prompts in U11. A Supersonic sale would now surface through the 3j M&A sweep.
+
+## 2026-11-07 — OPEN module: per-home cost tracker (OD6a) and velocity trend grid (OD4f), charted; trend-chart script gains ratio / % KPIs
 
 Per Yi: add the per-home cost table and the turnover / velocity metrics to the Opendoor module, presented as trend charts. His stated goal is to see whether Opendoor buys and sells homes more efficiently through the housing cycle, with per-home cost (total and when sold) falling over time, Carvana-GPU-style.
 
