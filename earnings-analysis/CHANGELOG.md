@@ -2,7 +2,26 @@
 
 Most recent updates first.
 
-## 2026-11-07 (later, latest) — Unity module: U3 (IronSource & Supersonic Legacy Wind-Down) retired
+## 2026-11-09 (latest) — ABNB module: peer benchmark vs Booking Holdings and Expedia (ABNB2a, right after ABNB2 Take Rate)
+
+Per Yi: compare ABNB with Booking Holdings and Expedia on operating metrics where available — booking growth, ADR per night, booked nights, revenue, gross profit, operating profit margin, GMV and take rate — in a section placed after ABNB2. From the proposed analyst-tracked additions he took all eight: marketing efficiency, next-quarter guide gap, IOMA + FCF margin for peers, relative valuation, a growth-gap trend chart, regional growth, direct / app / loyalty mix, and AI / agentic distribution.
+
+- **ABNB2a (new; lettered so ABNB3–ABNB13 keep their numbers and earlier reports and the tracking notes stay valid):**
+  - (a) Peer intake extends core Step 0. BKNG release (nine-quarter statistical table with CC rows) required; EXPE release + presentation required; transcripts optional. Saved in the ABNB folder with the peer's ticker as prefix. Stale-label rule, never blocks.
+  - (b) Definitional crosswalk and seven comparability rules: growth before levels, ADR levels never compared; one FX basis per comparison; strip ABNB's seats and RNPL pull-forward before calling share; mix and lodging-only take rate; take-rate timing (TTM for levels); one-offs per 3c-2; calendar.
+  - (c) Eight-metric panel with spread columns, five reads (volume share, common-cause test, price, monetization, profitability) and a GAINING / HOLDING / LOSING volume-share verdict.
+  - (d) Marketing efficiency (% of GMV, % of revenue, ΔGMV per Δmarketing; EXPE on B2C because its B2B direct S&M is mostly partner commissions), IOMA, forward IOMA, TTM FCF margin and conversion.
+  - (e) Next-quarter guide gap, including each company's last beat vs guide midpoint.
+  - (f) Growth-gap trend charts from a rolling `ABNB_<PERIOD>_PeerGap_Trend_Data.json`, rendered with the existing `scripts/trend_charts.py` (pct fmt, " pp" suffix, no secondary row). Seven cards: nights gap vs each peer, homes gap vs Booking.com alternative accommodations, bookings-value and revenue gaps (CC vs BKNG, reported vs EXPE). An `inputs` block holds each company's raw growth so gaps are re-derived. Implied guide gaps are plotted only on matching numeric bases.
+  - (g) Regional growth table and reads.
+  - (h) Direct / app / loyalty (Genius, One Key).
+  - (i) AI and agentic distribution, with an Announced → Live → Metrics disclosed → Material stage per company.
+  - (j) Relative valuation; V5's peer bullet cites it.
+  - (k) Four-part relative-position verdict.
+- **Wiring:** module intro, ownership-map row, Context cross-check line, pointers from ABNB1 (displacement), ABNB2 (compression check, RNPL timing), ABNB4 (peer loyalty), ABNB5 (regional), ABNB6 (agentic), ABNB10 (marketing, IOMA), ABNB11 (guide comparison). ABNB12 gains a 3j prompt for competitor moves in the peer prints. ABNB13 gains row 6 (relative position). SKILL.md routing row and the Step 0a peer-documents example list updated.
+- **Seeded and tested on Q3-26:** Reference Anchors carry a peer seed from each company's Q3-26 primary documents. Nights gap ≈+9pp vs both peers (≈+6pp ex-RNPL). Q4-26 guides diverge: ABNB GBV "mid-teens" vs BKNG +2–4% and EXPE +3.3–5.2%. Volume-share verdict: GAINING, provisional. On the ex-RNPL basis Q2-26 was only ≈1.5pp ahead of Expedia, so Q3-26 is the first clear quarter. `ABNB_Q3_2026_PeerGap_Trend_Data.json` (Q3-25 to Q3-26) is saved in the ABNB folder. Its EXPE history was read from an unlabelled five-quarter layout and carries a `seed_status` line asking the first run to re-verify it. It renders with the existing script with no overflow at 1512px or 390px.
+
+## 2026-11-07 (later) — Unity module: U3 (IronSource & Supersonic Legacy Wind-Down) retired
 
 Per Yi: remove section U3 from `modules/unity.md`.
 
