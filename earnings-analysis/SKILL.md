@@ -75,7 +75,7 @@ Applies to every run, including a bare "run earnings on [company]" with nothing 
 6. **Optional presentation:** try the IR site once. If it is not found, proceed and note the absence (never blocks).
 7. **Trend-chart history (for Step 2b, never blocks):** the releases for the three quarters between the prior-year quarter and this one, unless the company folder already has them or the prior quarter's `_Trend_Data.json` covers them. Acquire them like the release in step 3 (IR site, or SEC EDGAR 8-K Ex. 99.1) and save them with the same naming. If one cannot be found, Step 2b plots that quarter as "n/a"; it is not a reason to stop.
 
-Peer documents that a company module requests (e.g., `otis.md` OT6a, `dks.md` DKS7a, `nokia.md` NK5a) may be acquired the same way. Their absence follows the module's own rule (usually: proceed with "stale" labels) and does not trigger the stop rule.
+Peer documents that a company module requests (e.g., `otis.md` OT6a, `dks.md` DKS7a, `nokia.md` NK5a, `abnb.md` ABNB2a) may be acquired the same way. Their absence follows the module's own rule (usually: proceed with "stale" labels) and does not trigger the stop rule.
 
 **Step 0b — Parse / extract test.** For each PDF, extract text from the first page, the last page, and a middle page (use `pypdf` or equivalent). Confirm:
 
@@ -684,7 +684,7 @@ Use the company name, ticker, or document content to classify the industry. If a
 | Company | Ticker | Module file |
 |---|---|---|
 | Aehr Test Systems (order-book and customer-pipeline tracker: backlog roll-forward and guide coverage; prospect stage ladder from evaluation to repeat production orders, with stall and disclosure-fade rules; order ledger and tiered win crediting — award / PO / revenue / repeat; three standing trackers every print — consumables vs equipment sales, customer concentration and diversification, and capacity vs orders with a SUFFICIENT / TIGHT / CONSTRAINED verdict; fiscal year-end moved to late June from FY27, so YoY comparisons are calendar-shifted — see the Definitions table) | AEHR | `modules/aehr.md` |
-| Airbnb | ABNB | `modules/abnb.md` |
+| Airbnb (marketplace KPI stack plus a peer benchmark vs Booking Holdings and Expedia right after take rate: eight-metric panel, marketing efficiency / IOMA / FCF, guide gap, five-quarter growth-gap charts, regional, direct / app / loyalty, AI distribution, relative valuation — fetch the same-quarter BKNG and EXPE releases (plus the EXPE presentation) or ask Yi; see ABNB2a) | ABNB | `modules/abnb.md` |
 | Affirm Holdings | AFRM | `modules/afrm.md` |
 | Alphabet | GOOGL / GOOG | `modules/googl.md` |
 | Amazon | AMZN | `modules/amzn.md` (also loads `modules/amzn-analyst-trackers.md`) |
