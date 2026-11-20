@@ -34,6 +34,17 @@ All analytical work — core sections and every industry / company / segment mod
 
 ---
 
+## Pre-Revenue Mode (development-stage companies)
+
+Some companies are valued on milestones, not on earnings: autonomy, robotics, med-tech, hard-tech and similar, with little or no revenue. For these the standard template misleads — growth rates off a near-zero base, IOMA, ROIC and earnings multiples carry no information. They run in **pre-revenue mode**, defined in `modules/prerev.md`.
+
+- **When it applies.** Either the company module declares it (currently `aur.md`, `kdk.md`), or a company with **no module** passes all three legs of the mode test (owned by `prerev.md` D-0; summarized here for routing): (1) trailing-twelve-month revenue below ~25% of cash operating costs; (2) negative operating cash flow in each of the last four quarters; (3) by management's own description, the core product is not yet in repeatable commercial deployment. Decide this right after Step 0 and state the mode in the Step 0 report.
+- **What changes.** `prerev.md` D-0 holds the bypass map, and it **takes precedence over the core steps below wherever they conflict**. In short: the scorecard, trend-chart grid, bottom line and valuation ratios are replaced; IOMA and ROIC are suspended; revenue, profitability, guidance, balance sheet and cash flow are re-cut around product milestones, customer and partner commitments, regulatory gates, cash burn, runway, capex plan and dilution; and the milestone sections lead the report. Step 0, Source Discipline, 3h, 3j, the single-home rule and Step 6 run unchanged.
+- **Leaving the mode is Yi's call.** `prerev.md` D-0 defines the graduation test; report its result every print and never switch silently.
+- **If `modules/prerev.md` is missing from the skill folder,** stop and tell Yi rather than falling back to the standard template.
+
+---
+
 ## Workflow
 
 ### Step 0 — Document Acquisition & Integrity Check
@@ -690,12 +701,14 @@ Use the company name, ticker, or document content to classify the industry. If a
 | Amazon | AMZN | `modules/amzn.md` (also loads `modules/amzn-analyst-trackers.md`) |
 | AppLovin | APP | `modules/app.md` |
 | AT&T | T | `modules/att.md` |
+| Aurora Innovation (**pre-revenue mode** — also loads `modules/prerev.md`; driverless-trucking tracker: capability and operating-domain ladder, fleet ramp ledger — built vs in operation vs dated targets, TaaS fleet allocation and DaaS MOU conversion, OEM / hardware partner stages, cash use against the fleet build; the must-have is the shareholder letter (8-K Ex. 99.1); cross-read vs Kodiak AI — fetch or ask Yi for the same-quarter release, see AU7) | AUR | `modules/aur.md` |
 | Broadcom | AVGO | `modules/avgo.md` |
 | Carvana | CVNA | `modules/cvna.md` |
 | Chime Financial | CHME | `modules/chime.md` |
 | DICK'S Sporting Goods (two-business tracker: core DICK'S intact + Foot Locker inflection stage ladder; cross-examines attributions vs Academy / JD North America / Nike — fetch or ask Yi for same-quarter peer prints; see DKS7a) | DKS | `modules/dks.md` |
 | Duolingo | DUOL | `modules/duol.md` |
 | Klarna Group (BNPL-to-everyday-finance tracker, four pillars drawn from the Affirm and Chime modules: network growth and revenue per consumer; Fair Financing / card / membership shift with a product stage ladder; credit by product and cohort with growth-timing and offload-adjusted provision tests; TMD framework with comparability adjustments, U.S. vs ex-U.S. margin curve and drop-through; funding, loan sales and a fair-value classification switch watch; guidance credibility with basis-adjusted beats and a reframing log; claim ledger and Affirm cross-read — use the same-calendar-quarter Affirm release (Klarna Q3 = Affirm fiscal Q1) or ask Yi, see KL10; foreign private issuer — the must-have is the 6-K Ex. 99.2 earnings release, not the short Ex. 99.1 press release; IOMA on AOI with ΔTMD/ΔRevenue and drop-through beside it; ROE replaces ROIC per the 3c-2 financials exception) | KLAR | `modules/klar.md` |
+| Kodiak AI (**pre-revenue mode** — also loads `modules/prerev.md`; driverless-trucking tracker: capability ladder by domain — industrial, public-highway long-haul, defense — with a launch-scope watch; customer-owned fleet and hours-per-truck tracker; order ledger that counts only binding orders with a delivery window; platform and upfit capacity; funding leads the bottom line — runway, financing-stance claim, warrants and redeemable preferred in the diluted bridge; net income not read (warrant fair-value swings); cross-read vs Aurora — fetch or ask Yi for the same-quarter shareholder letter, see KD7) | KDK | `modules/kdk.md` |
 | Marvell Technology | MRVL | `modules/mrvl.md` |
 | Meta Platforms | META | `modules/meta.md` |
 | Microsoft | MSFT | `modules/msft.md` |
@@ -735,15 +748,26 @@ These modules cover analytical structures that are shared across multiple compan
 | Cloud / Hyperscaler | Currently `googl.md`, `msft.md`, `amzn.md`, `orcl.md`. Future: other hyperscaler-relevant modules | `modules/cloud.md` |
 | AI Infrastructure Buildout Tracker | Currently `orcl.md`, `spcx.md`, and `googl.md` (partial — B-1/B-2/B-6/B-7 subset, equity-relevant). Future: neocloud modules (CoreWeave, Nebius, and similar GPU-cloud pure-plays), and other hyperscaler modules where a deeper buildout read is wanted | `modules/ai-buildout.md` |
 
+### Stage modules (load when a company module declares the stage, or when the stage test passes)
+
+A stage module changes the **shape of the core report** for companies at a particular point in their life. Unlike an industry or segment module, it may suspend or replace core sections.
+
+| Stage module | Triggered by | Module file |
+|---|---|---|
+| Pre-revenue / development-stage template (D-0 to D-13) | Currently `aur.md`, `kdk.md`; any company with no module that passes the pre-revenue mode test. Future: other pre-revenue company modules (med-tech, hard-tech) | `modules/prerev.md` |
+
 ### Routing logic
-1. **Always** load `modules/valuation.md` — it runs for every company.
+1. **Always** load `modules/valuation.md` — it runs for every company. In pre-revenue mode, `prerev.md` D-11 replaces its V1, V3 and V4; V2 and V5 still run.
 2. Check for a **company-specific module** — if one exists, read it. It may override or extend the industry module.
 3. If no company-specific module exists but an **industry module** matches, read that instead.
 4. **If a loaded module references a business-segment module** (e.g. `googl.md` references `cloud.md`), load that segment module as well.
-5. If neither company nor industry module applies, complete only the core analysis (3a–3h and 3j) + valuation.
+5. If neither company nor industry module applies, run the pre-revenue mode test (see "Pre-Revenue Mode" above). If it passes, load `modules/prerev.md` and run in pre-revenue mode. Otherwise complete only the core analysis (3a–3h and 3j) + valuation.
+6. **If a loaded company module declares pre-revenue mode,** load `modules/prerev.md` with it. The company module supplies ladders, definitions and seeds; the stage module supplies the report structure.
 
 ### Output order
 Core sections (1–4) → Bottom Line → Industry/Company module sections → Valuation module → Condensed Source Appendix (Step 6, always last)
+
+Pre-revenue mode uses the report order in `prerev.md` D-0 instead (scorecard → trend charts → milestone, commercial, regulatory and cash sections → bottom line → valuation frame → appendix).
 
 When a module is loaded, append its output as clearly labelled additional sections — do not replace any core sections, with one exception: **if the company module defines its own Bottom Line, that section replaces core Step 4** and is written once, in Step 4's slot. A report never carries two bottom lines.
 
@@ -829,9 +853,9 @@ Before cutting anything, ask: **would a reader of only this appendix lose any in
 - The press release / shareholder letter and the transcript are **must-have** (per the Inputs section). If either is missing, stop at Step 0 and ask the user. The presentation is optional; note its absence and proceed.
 - If a metric is not disclosed, say so rather than leaving a blank
 - For non-US companies, note currency and any FX impact on growth rates
-- IOMA is Yi's custom framework — always run it unless the user says to skip it
+- IOMA is Yi's custom framework — always run it unless the user says to skip it, or the company is in pre-revenue mode (suspended per `prerev.md` D-0, with a transition variant once recurring revenue appears)
 - The Operating Trend Charts (Step 2b) run for every company, right after the scorecard. They cover five actual quarters plus the guided quarter, one chart per item, with an FY panel when FY guidance exists. Missing history shows as "n/a" and never blocks the report. Save `<PREFIX>_<PERIOD>_Trend_Data.json` with the report
-- ROIC (3c-2) is a standing core metric, run alongside IOMA for every company unless the user says to skip it; financials substitute ROE per 3c-2. It is always computed on a normalized basis — one-time effects removed from operating income, the tax rate, and invested capital in both periods, with the reconciliation shown
+- ROIC (3c-2) is a standing core metric, run alongside IOMA for every company unless the user says to skip it or the company is in pre-revenue mode; financials substitute ROE per 3c-2. It is always computed on a normalized basis — one-time effects removed from operating income, the tax rate, and invested capital in both periods, with the reconciliation shown
 - Always check for an applicable module — industry or company-specific — before finalising output
 - Step 0 (Document Acquisition & Integrity Check) is **not optional** — always locate/acquire the must-haves first (0a), stop if either cannot be obtained, and always summarize results to the user before starting analytical work
 - The Condensed Source Appendix (Step 6) always closes the report; it currently **excludes the financial statement tables** (narrative content only — may be revisited later)
