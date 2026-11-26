@@ -2,7 +2,7 @@
 
 A shared stage module for companies that are valued on what they may become, not on what they earn today: autonomy, robotics, med-tech and devices, energy and battery hard-tech, space, quantum, and similar. It is loaded in one of two ways:
 
-1. **By a company module that declares pre-revenue mode.** Currently: `aur.md` (Aurora Innovation) and `kdk.md` (Kodiak AI).
+1. **By a company module that declares a mode.** Pre-revenue mode: `aur.md` (Aurora Innovation), `kdk.md` (Kodiak AI), `qs.md` (QuantumScape). Transitional mode: `gral.md` (GRAIL).
 2. **By the mode test in D-0**, for a company that has no module of its own.
 
 **Purpose.** The core template reads a P&L: growth, margin, IOMA, ROIC. None of that carries information when revenue is a few million dollars against several hundred million of spend. This module reads the company as a **funded option on a set of milestones**. It asks four questions every print:
@@ -63,10 +63,24 @@ If a module-less company passes, run in pre-revenue mode, say so in the Step 0 r
 
 Report the test result every print in the D-1 scorecard footer. **Changing mode is Yi's call — flag it, never switch silently.**
 
-- **Transitional mode** — recurring product revenue has covered at least ~25% of cash operating costs for two consecutive quarters. Restore core 3a, 3b, 3d and the standard 2b grid alongside the D-sections. Run **"IOMA (Adj EBITDA basis)"** = ΔAdj EBITDA ÷ ΔRevenue, YoY (or on non-GAAP operating loss if that is what the company reports), labelled as a loss-conversion read. ROIC stays suspended.
+- **Transitional mode** — recurring product revenue has covered at least ~25% of cash operating costs for two consecutive quarters. A company module may also declare transitional mode from the start, when the company already sells a product but is still valued on gates it has not passed (currently `gral.md`). What changes is set out under "Transitional mode" below.
 - **Standard mode** — normalized operating income is positive in the current and prior-year quarter. Retire this module for that company; the company module keeps its trackers.
 
-### Core bypass map
+### Transitional mode — what renders
+
+Everything in the bypass map below applies, with these overrides:
+
+| Section | Transitional-mode treatment |
+|---|---|
+| D-1 scorecard | Add scored rows for revenue (with its volume and price split, where disclosed) and gross margin, above the context-only revenue row, which is dropped. |
+| Step 2b trend charts | The standard core grid (revenue, gross profit, cost lines, operating income or Adjusted EBITDA) **followed by** D-7 grid items 1–4, 8 and 9 (cash use, liquidity, deployment KPIs, shares). |
+| 3a, 3b, 3d | Run as in the core template, directly after the trend charts (see the report order below). D-4's revenue-quality block still adds the per-unit read. |
+| 3c-1 IOMA | Run **"IOMA (Adj EBITDA basis)"** = ΔAdj EBITDA ÷ ΔRevenue, YoY (or on non-GAAP operating loss if that is what the company reports), labelled as a loss-conversion read, for the quarter and year to date. **Guard: write n/m when ΔRevenue is under ~5% of revenue** — the ratio is noise on a small denominator. Add any incremental-margin variant the company module names. |
+| 3c-2 ROIC | Still suspended. |
+| 3e guidance | The core tables for whatever revenue and profit lines are guided, without forward IOMA unless both revenue and the profit line are guided. Dates stay in D-3; cash guides stay in D-7d. |
+| D-11 valuation | Add EV ÷ trailing and guided revenue, and EV ÷ adjusted gross profit, to the frame. Earnings multiples stay n/m. |
+
+### Core bypass map (pre-revenue mode; transitional-mode overrides are in the table above)
 
 | Core section | Treatment in pre-revenue mode | What renders |
 |---|---|---|
@@ -76,7 +90,7 @@ Report the test result every print in the D-1 scorecard footer. **Changing mode 
 | Step 2b Trend charts | **Grid replaced** | The D-7 grid, rendered with the same script and file naming |
 | 3a Revenue & growth | **Reduced** | One short block inside D-4: what the revenue is, and revenue per deployed unit. No growth verdicts. |
 | 3b Profitability | **Replaced** | Cost-structure table inside D-7. No margin reads. |
-| 3c-1 IOMA | **Suspended** | One line under a "3c" heading: "IOMA suspended — pre-revenue mode (D-0)". Do not compute it; ΔRevenue is too small to carry a ratio. |
+| 3c-1 IOMA | **Suspended** (transitional mode: see above) | One line under a "3c" heading: "IOMA suspended — pre-revenue mode (D-0)". Do not compute it; ΔRevenue is too small to carry a ratio. |
 | 3c-2 ROIC | **Suspended** | Same line: "ROIC suspended — operating loss; capital efficiency is read in D-7 and D-8". |
 | 3d Segments | **Skipped** unless the company reports segments or business lines | If it does, one table of revenue and operating loss by line inside D-4 |
 | 3e Guidance | **Split** | Dates and unit targets → D-3. Money guidance (cash use, capex, opex, revenue) → D-7. No forward IOMA. |
@@ -94,7 +108,9 @@ Core headings 3c, 3h and 3j keep their letters so references stay valid.
 
 Company Context → **D-1 Scorecard** → **Trend charts** (D-7 grid, in the 2b slot) → **D-2 → D-10** → 3c stub → 3h → 3j → **D-13 Bottom Line** → **D-11 Valuation Frame** (with V2 / V5) → Condensed Source Appendix.
 
-The pillar sections lead because they are the analysis; the financial statements support them. This order overrides the core "Output order" for pre-revenue reports only.
+**Transitional mode:** Company Context → D-1 Scorecard → Trend charts → 3a → 3b → 3c (IOMA, Adj EBITDA basis) → 3d if segments exist → D-2 → D-10 → 3e → 3h → 3j → D-13 Bottom Line → D-11 Valuation Frame → Condensed Source Appendix.
+
+The pillar sections lead because they are the analysis; the financial statements support them. These orders override the core "Output order" for pre-revenue and transitional reports only.
 
 ---
 
