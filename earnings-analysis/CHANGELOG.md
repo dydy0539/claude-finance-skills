@@ -2,7 +2,19 @@
 
 Most recent updates first.
 
-## 2026-11-20 (evening) (latest) — Chinese model labs listed in Hong Kong: new industry module (`modules/model-lab.md`, ML-0 to ML-11) + Zhipu (`modules/zhipu.md`, ZP0–ZP11) and MiniMax (`modules/minimax.md`, MM0–MM10)
+## 2026-11-26 (latest) — Deckers Brands module (`modules/deck.md`, DECK1–DECK10)
+
+Per Yi: create a DECK module that mainly tracks the UGG and HOKA brands' growth and operating income growth, and the other brands' health. (The request read "UGG and DECK brands"; taken as UGG and HOKA.)
+
+- **Three pillars, as dictated.** (1) HOKA and UGG net sales growth, each graded EARNED / CHANNEL-LED (HOKA) or SELL-IN-LED (UGG) / SLOWING — DECK1 scoreboard in the core 3d slot, DECK2 HOKA (channel × region, wholesale-minus-DTC gap, price bands, franchise ledger, distribution), DECK3 UGG (September-quarter sell-in → December-quarter sell-through test, franchise breadth, scarcity). (2) HOKA and UGG segment income from operations — DECK4 per-brand margin bridge from the 10-Q segment expense lines, marketing productivity, unallocated expenses, segment-to-consolidated bridge. (3) Other brands — DECK5 Teva like-for-like and a T0–T3 health ladder, kept proportionate (≈1–3% of sales).
+- **Tariff-refund rule (Definitions).** IEEPA refunds are booked inside segment cost of sales from Q2 FY27. They are stripped as one-time gains from margins, operating income, IOMA, ROIC inputs and guidance before anything is graded; reported and ex-refund are shown side by side. The split by brand was not found — brand income is graded on reported figures with the distortion flagged and one labeled sensitivity.
+- **Complements proposed by Claude, kept by Yi on review:** DECK6 marketplace and cost inputs (inventory, tariff and refund ledger, logistics disruption); DECK7 cross-examination on the claim-check method (DICK'S and On required; Academy, JD, Nike, adidas, ASICS, Amer, Birkenstock, Crocs optional) with seven standing claims seeded from the Q2 FY27 call; DECK8 guidance vs the FY28–30 framework (refund-stripped guide, remaining-quarter math, buyback contribution to EPS).
+- **Conventions (Appendix).** "IOMA (GAAP)" — Deckers has no adjusted operating income — with "IOMA (ex-refund)" leading while refunds flow; segment IOMA per brand vs the brand's average margin; ROIC on trailing twelve months (holiday-quarter seasonality); five brand charts added to the 2b grid. DECK10 replaces core Step 4.
+- **Document note.** The press release carries brand net sales only; segment income is in the 10-Q / 10-K. If the 10-Q is not filed at print time, pillar 2 is marked "pending 10-Q" and a refresh is offered; the core stop rule is unchanged.
+- **Reference Anchors** are seeded from web copies of the primary documents (Q2 FY27 10-Q and release, Q1 FY27 and Q4 FY26 releases) and a third-party rendering of the Q2 FY27 call. Marked for re-verification on the first full run. Open items: refund split by brand; FY26 full-year brand segment income (10-K Note 13); the first period of the brand-segment structure; Teva-only growth.
+- **Files:** new `modules/deck.md`. `SKILL.md`: Deckers Brands row in the company table (between Chime and DICK'S); `deck.md` DECK7a added to the Step 0a peer-document examples. No other module changed.
+
+## 2026-11-20 (evening) — Chinese model labs listed in Hong Kong: new industry module (`modules/model-lab.md`, ML-0 to ML-11) + Zhipu (`modules/zhipu.md`, ZP0–ZP11) and MiniMax (`modules/minimax.md`, MM0–MM10)
 
 Per Yi: create earnings-analysis modules for the Chinese model companies trading in Hong Kong. As of Nov 20, 2026 that is two companies — Zhipu (2513.HK) and MiniMax (0100.HK). Moonshot AI (confidential filing reported in September) and StepFun are not yet listed.
 
