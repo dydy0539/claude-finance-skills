@@ -2,7 +2,19 @@
 
 Most recent updates first.
 
-## 2026-11-26 (latest) — Deckers Brands module (`modules/deck.md`, DECK1–DECK10)
+## 2026-11-27 (latest) — Oklo module (`modules/oklo.md`, OK0–OK9), pre-revenue mode
+
+Per Yi: create a module for OKLO. No priorities were dictated, so the pillars below were proposed by Claude and are pending Yi's pruning review.
+
+- **Pre-revenue mode.** Loads `prerev.md` (D-0 to D-13), which owns the report structure; each OK-section is written inside the D-section it feeds. Oklo passes all three legs of the D-0 test (about $3M of acquired services revenue for nine months against well over $100M of cash operating costs; operating cash flow negative; no power, fuel or isotope product in commercial use). Does not load `ai-buildout.md` or `cloud.md`.
+- **Document rule.** Oklo's results press release is a call notice with no financial tables. The must-have results document is the **10-Q** (10-K for Q4), filed the same morning; core Step 0e runs on it. The transcript is the second must-have. Fact sheets are read only as dated claims.
+- **Six proposed pillars.** OK1 first Aurora powerhouse at INL to startup — A0–A7 ladder, critical path (components → A3F fuel assembly → DSA → readiness → startup), window history late 2027/early 2028 → 2028 → 2028–2029 · OK2 licensing path from the DOE pilot to an NRC-licensed fleet, D-6 gate seeds including PJM / FERC · OK3 fuel ladder F0–F5 by source, Meta → Oklo → Centrus funding chain, fuel-vs-fleet test · OK4 power-customer ladder P0–P5 with a funded-reservation tier (Meta escrow, the $25M right of first refusal expiring about Mar 2027), STALLED check on the Switch master agreement, grid rows · OK5 isotopes ladder I0–I5 (Groves-1, Groves-2 Forge, Idaho Radiochemistry Laboratory) · OK6 capital program — interest-income and escrow memo rows, ramp case and **program coverage** against disclosed project costs (Aurora-INL cost undisclosed), supplier-capacity check, ATM ledger and 10b5-1 overhang.
+- **Complement (pending pruning):** OK7 claim ledger with nine standing claims, counterparty checks (Centrus, Meta, DOE / INL, NRC ADAMS) and a peer stage table (X-energy, NuScale, TerraPower, Kairos, NANO Nuclear).
+- **OK0 traps:** release ≠ results document; revenue is acquired services; interest income flatters net loss and operating cash use; one-time items in operating loss (Q3-26 land-sale gain); fuel prepayments and deposits; escrowed customer money never counted as liquidity; capex guide ≠ project budget; capacity words never summed; DOE authorization ≠ NRC license; criticality ≠ power ≠ commercial operation; Groves-1 ≠ Aurora; fuel "secured" by tier; reduced startup power as a scope cut. Transitional-mode IOMA variant defined on an operating-loss-ex-one-time basis (Oklo reports no Adjusted EBITDA).
+- **Reference Anchors** seeded from an automated extract of the Q3 2026 10-Q (SEC), third-party call summaries (no verbatim transcript read), DOE / NRC publications and trade press. Marked for re-verification on the first full run. Open items: DOE step count (the 10-Q and trade press differ); the Aurora-INL / Aurora-ID name; Meta escrow amounts; whether any Switch PPA exists; the promised Aurora-INL cost update; the Q3 cash-flow split (Q3 ATM proceeds of about $402M against a liquidity rise of about $130M).
+- **Files:** new `modules/oklo.md`. `SKILL.md`: Oklo row in the company table (between Nu Holdings and Opendoor), `oklo.md` added to the Pre-Revenue Mode list, the stage-module table and the Step 0a peer-document examples. `modules/prerev.md`: header list. No other module changed.
+
+## 2026-11-26 — Deckers Brands module (`modules/deck.md`, DECK1–DECK10)
 
 Per Yi: create a DECK module that mainly tracks the UGG and HOKA brands' growth and operating income growth, and the other brands' health. (The request read "UGG and DECK brands"; taken as UGG and HOKA.)
 

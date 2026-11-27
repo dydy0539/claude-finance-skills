@@ -2,7 +2,7 @@
 
 A shared stage module for companies that are valued on what they may become, not on what they earn today: autonomy, robotics, med-tech and devices, energy and battery hard-tech, space, quantum, and similar. It is loaded in one of two ways:
 
-1. **By a company module that declares a mode.** Pre-revenue mode: `aur.md` (Aurora Innovation), `kdk.md` (Kodiak AI), `qs.md` (QuantumScape). Transitional mode: `gral.md` (GRAIL).
+1. **By a company module that declares a mode.** Pre-revenue mode: `aur.md` (Aurora Innovation), `kdk.md` (Kodiak AI), `oklo.md` (Oklo), `qs.md` (QuantumScape). Transitional mode: `gral.md` (GRAIL).
 2. **By the mode test in D-0**, for a company that has no module of its own.
 
 **Purpose.** The core template reads a P&L: growth, margin, IOMA, ROIC. None of that carries information when revenue is a few million dollars against several hundred million of spend. This module reads the company as a **funded option on a set of milestones**. It asks four questions every print:
