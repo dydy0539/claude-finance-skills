@@ -2,7 +2,27 @@
 
 Most recent updates first.
 
-## 2026-11-27 (latest) — Oklo module (`modules/oklo.md`, OK0–OK9), pre-revenue mode
+## 2026-11-27 (latest) — Oklo module: Reference Anchors verified on the first full run (Q3 2026)
+
+Per Yi, after the first Oklo run (report `OKLO/OKLO_Q3_2026_Earnings_Analysis.html`): fold the corrections found in the primary documents into the module.
+
+- **Reference Anchors rewritten** from the Q3-26 10-Q, the verbatim transcript, the company update deck and the Nov 17 8-K. The third-party seeds are replaced with primary figures and the "re-verify" banner is removed. Also adds quarterly series, the ATM program table, 10b5-1 plans, governance changes and the market reference.
+- **Corrections:**
+  - The 10-Q's name for the INL unit is **Aurora-ID**.
+  - DOE's five steps are NSDA, PDSA, DSA, readiness review and start-up authorization; the OTA is outside the count.
+  - The right of first refusal runs from the **Feb 16, 2024** LOI, so it expires around Feb 16, 2027, not March. The holder is unnamed.
+  - Ohio is at NRC "preparing pre-application".
+  - Switch is confirmed **STALLED**.
+  - The **Nov 11 Centrus agreement** is take-or-pay for 2029–31, with two prepayments totalling $35M.
+  - Construction deposits are paid through PP&E purchases. Operating cash use is net of ≈$70M of nine-month cash interest. The land-sale gain was non-cash.
+  - **Pluto** (the plutonium-fuelled RPP reactor) and Eielson are added to the stage table.
+- **New OK0 traps:** commitments lag the filing (read 8-Ks between prints); non-cash gains; the expanded project-name rule.
+- **OK7:** a Q3-26 verdict column for the nine standing claims, claim 3 reworded to the Aug "full power" wording, and a new claim 10 (PJM/Virginia).
+- **Chart conventions:** plot operating loss ex one-time items, because hatching on a negative bar clips the label. PP&E YoY row off while the base is near zero. The "capital deployed" KPI is replaced by construction in progress and equipment deposits, which is disclosed every quarter.
+- **Retrieval notes added:** EDGAR API from the workspace, no earnings 8-K, MarketScreener slug, deck URL pattern, and the Cloudflare-gated IR news pages.
+- Files: `modules/oklo.md`, `CHANGELOG.md`. `SKILL.md` unchanged.
+
+## 2026-11-27 — Oklo module (`modules/oklo.md`, OK0–OK9), pre-revenue mode
 
 Per Yi: create a module for OKLO. No priorities were dictated, so the pillars below were proposed by Claude and are pending Yi's pruning review.
 
