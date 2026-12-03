@@ -11,6 +11,7 @@ Backup of Yi's custom Claude skills for equity research (earnings analysis, valu
 | `industry-competitive-positions/` | Cross-provider comparison + industry view. Step 5 saves a PDF via `analysis-snapshot-pdf`. |
 | `earnings-analysis/` | Quarterly earnings analysis: document acquisition and integrity check, scorecard, operating trend charts (`scripts/trend_charts.py`), IOMA and ROIC, guidance, balance sheet and cash flow, per-company modules under `modules/`, condensed source appendix. History in `CHANGELOG.md`. |
 | `stock-valuation-calc/` | SVC: fair value from Yi's own methodology per company (SOTP or single-metric modules under `modules/`, shared mechanics under `methods/`); HTML report with assumption ledger and sensitivity grid. |
+| `valuation-update/` | VU: rewrites a company's valuation row in the Equity Tracker - Live Model Google Sheet through Chrome, from the metric, growth, multiple and net-cash guidelines given in the request, keeping the row's units and formula style, then checks the new upside. |
 | `beaten-down-check/` | BDC: why a stock sold off hard. Valuation vs its own history and sector, sector vs company attribution, execution check, bear case, what's priced in. |
 | `claim-check/` | Tests management's explanation of results against macro data, peers, substitutes, suppliers and customers. |
 | `quick-glance/` | CQC: first-pass investment check on a company before deciding on a deeper dive. |
