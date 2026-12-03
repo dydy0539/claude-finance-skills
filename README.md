@@ -17,6 +17,7 @@ Backup of Yi's custom Claude skills for equity research (earnings analysis, valu
 | `tech-decode/` | Quick technical-investment explainer for a company's AI / semiconductor product or technology. |
 | `condense-transcript/` | Condenses a call transcript into a self-contained HTML document: every number and named entity kept, fluff removed. |
 | `semianalysis-study-guide/` | Turns a long SemiAnalysis PDF into a layered, collapsible HTML study guide. |
+| `socratic-tutor/` | Third-party: Jane Street's Socratic tutor (from `janestreet/agent_skills`, MIT). Teaches a topic by questioning, with a placement quiz, a 0–5 skill map, spaced review and a final test. |
 
 The pattern is intentionally factored: domain skills decide *what to say* and *where the file lives*; the PDF skill owns *how it's typeset*. Adding a new sector (banks, retail, energy, etc.) just means writing a new domain skill that emits the same block schema — no formatting code is duplicated.
 
