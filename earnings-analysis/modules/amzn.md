@@ -329,3 +329,24 @@ An eight-row verdict table plus a three-sentence close. No re-narration; the tra
 ## Required Report Order for Amazon
 
 Core sections 1–3 → **AMZN15 in Step 4's slot** → AMZN1 through AMZN13 in order (AMZN14 folded into core 3j) → **Consolidated Tracker Scorecard** (once, from `amzn-analyst-trackers.md`) → Valuation module → Condensed Source Appendix (Step 6). Use one consolidated source list and one calculation-note section; do not duplicate them inside the company module.
+
+---
+
+## AMZN-FW. Amazon Filing Watch (applies `filing-check.md` F-6)
+
+**Filing pass only.** This block is not rendered in the earnings report. `filing-check.md` F-6 renders it when the 10-Q / 10-K is read; each row names the section whose read it updates.
+
+Most rows complete tables the module already asks for and the release cannot fill.
+
+| Watch item | Where it sits in the filing | Feeds | What would change the read |
+|---|---|---|---|
+| Equipment acquired under finance leases and other financing; principal repayments of each | Cash flow statement; supplemental cash-flow information | T6 capital and cash-flow bridge | Lease-adjusted capital formation diverging from cash capex: headline FCF overstates or understates the burden |
+| Lease liabilities and leases signed but not yet commenced | Leases note | T6 bridge; AMZN4 commitment rows | A step-up in not-yet-commenced leases ahead of AWS backlog growth |
+| Purchase, construction and energy commitments by year | Commitments and contingencies note | AMZN4 commitment / intensity rows | Near-term commitments above the capex run-rate; long-dated power commitments growing |
+| AWS contracted backlog — commitments not yet recognized, and the weighted-average remaining life | Unearned revenue / performance obligations paragraph | T1 backlog dashboard | Backlog up with remaining life lengthening = duration, not near-term demand. A figure that differs from the one given on the call |
+| Useful-life changes and accelerated depreciation or retirements, with the operating-income effect | Accounting estimates paragraph | T6 depreciation protocol; `cloud.md` C-2 | Any change: re-read AWS margin and IOMA without it |
+| Partner investments — carrying value, classification, gains or losses in non-operating income, and commercial arrangements with the investee | Fair value / investments notes; other income | AMZN3 partnership ledger | Marks large enough to distort pre-tax income; an investee that is also an AWS customer growing as a share of backlog |
+| Segment note — operating expense detail by segment; property additions and D&A by segment (richer in the 10-K) | Segment information note | AMZN1, AMZN5; AMZN4 capex decomposition | Primary data for the AWS vs stores capex split, which the module forbids estimating |
+| Inventory, payables and unearned revenue movements | Balance sheet; liquidity section | T6 working-capital bridge; core 3f-2 | Structural vs timing: a payables stretch or inventory build that MD&A explains differently from the call |
+| Legal and tax contingencies — antitrust matters, tax disputes, new accruals or loss ranges | Commitments and contingencies note; income taxes note | T7 antitrust scenarios; core 3j | A new matter, a status change, or a loss range appearing |
+| Debt — new issuance, commercial paper, credit facilities | Debt note; subsequent events | AMZN4 cash conversion; core 3g | Borrowing to fund the build while FCF is thin |

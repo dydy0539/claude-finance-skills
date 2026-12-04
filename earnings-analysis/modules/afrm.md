@@ -453,3 +453,23 @@ Across every table in this module:
 - If a source does not state a driver for a metric: write **"not disclosed"**. Do not guess. Do not pull from prior quarters or sell-side notes.
 - If only one source addresses a driver: fill that column, mark the other "not disclosed".
 - For composite drivers (e.g., "higher merchant fees and Affirm Card interchange"), list the primary one and put a secondary in brackets.
+
+---
+
+## AFRM-FW. Affirm Filing Watch (applies `filing-check.md` F-6)
+
+**Filing pass only.** This block is not rendered in the earnings report. `filing-check.md` F-6 renders it when the 10-Q / 10-K is read; each row names the section whose read it updates.
+
+For a lender the filing is the credit and funding record. The release gives headline delinquency; the notes give the tables behind it.
+
+| Watch item | Where it sits in the filing | Feeds | What would change the read |
+|---|---|---|---|
+| Loans by internal credit-score band and origination period; delinquency aging; charge-offs by origination period | Loans held for investment and allowance note | AFRM4a delinquency; AFRM4d vintages | Recent vintages worse than older ones at the same age; mix moving toward lower score bands while headline delinquency looks stable |
+| Allowance roll-forward — provision, charge-offs, recoveries; allowance as % of loans | Same note | AFRM4b provision and allowance | Allowance rate falling while delinquency rises (the module's red flag), now from primary tables |
+| Funding facilities — capacity, drawn, maturity and rate for each; securitization trusts, consolidated and not | Funding debt, securitization and VIE notes | AFRM5a capacity; AFRM5b mix and partners | Maturities bunching; advance rates or pricing worsening on renewal; one facility carrying a rising share |
+| Loan sales — volume sold, gain on sale, retained interests and servicing assets with their fair-value marks | Loan sale / fair value notes | AFRM2 take rate; AFRM5 forward-flow | Gain-on-sale margin compressing; reliance on one buyer; marks on retained interests turning negative |
+| Concentration — largest merchant partner's share of GMV or revenue; originating bank partner share | Concentration disclosure; risk factors | AFRM7b; core 3d-2 | The module's 15% flag tested against the disclosed figure; any change in the bank-partner mix |
+| Partner warrants and commercial agreement assets — amortization, vesting, remaining balance | Commercial agreement / equity notes | AFRM8 profitability; Dilution & Share-Count Notes | Amortization rolling off (a margin tailwind that is not operating leverage); new warrants granted on a renewal |
+| Convertible notes, buyback authorization, share classes | Debt and equity notes; Part II repurchases | Dilution & Share-Count Notes | The module says to verify each quarter that no convertible debt is outstanding — this row is that check |
+| Interest-rate sensitivity | Market risk section | AFRM5c cost of funds → RLTC | Disclosed sensitivity moving against the direction management described |
+| Regulatory and legal matters | Legal proceedings; risk-factor changes | AFRM9b | New inquiries, new state or federal rules named in risk factors |
