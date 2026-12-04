@@ -6,6 +6,30 @@ Read this module when analyzing Meta Platforms earnings. It extends the core ear
 
 ---
 
+## Meta Document Set — read at Step 0
+
+| Document | Status for META | What only it carries |
+|---|---|---|
+| Press release (8-K Ex. 99.1) | Core must-have #1 | Financial tables, segment results, worldwide DAP, worldwide impressions and price per ad, CFO outlook |
+| Transcript | Core must-have #2 | Prepared remarks, Q&A |
+| **Earnings presentation (slides)** | **Required for M3** — acquire every run | **Revenue by user geography in $ for the four regions, ad impressions and average price per ad YoY by region**, five-quarter worldwide series, worldwide ARPP. The press release carries none of the regional data. |
+
+**Acquiring the presentation (core Step 0a, with must-have effort — not the core "try once"):**
+
+- Meta posts the slides as a **separate PDF** on its IR site (investor.atmeta.com → Financials → Quarterly Earnings, listed beside the press release for the quarter). The press release page does not link to it.
+- The Quarterly Earnings list renders by script, so a plain page fetch sees it empty. Open it in Yi's Chrome, take the presentation link from the page, and do not construct the URL.
+- Save it in the META folder as `META_Q<n>_<YYYY>_Presentation_IR.pdf` (fetch the PDF with the device shell, or download through Chrome, per core step 4). Verify the `%PDF` header, the page count (the Q3-26 deck was 18 pages) and that the period matches the release.
+- Up to 2–3 attempts, as for a must-have.
+
+**If the presentation cannot be obtained:**
+
+1. Fall back to the **10-Q** MD&A, "Trends in Our Revenue by User Geography" (filed shortly after the print). Its prose gives regional revenue growth only; the dollar values and the regional impression / price charts are images, so read them from the rendered pages and tag them [10-Q].
+2. If neither is in hand, mark M3 "pending presentation" and offer a refresh when it is obtained. Name the missing document in the Step 0 report. This does **not** trigger the core stop rule — the rest of the report runs.
+
+**Basis trap:** the 10-Q's Note 2 "revenue by geography" is allocated by **customer address**, not user location. It is a different series. Never mix it into M3.
+
+---
+
 ## Section Ownership Map — read first
 
 The single-home rule (core SKILL.md, Step 5) applies: each fact, table, and interpretive point is written **once**, in its owning section; every other section refers to it by ID.
@@ -14,7 +38,7 @@ The single-home rule (core SKILL.md, Step 5) applies: each fact, table, and inte
 |---|---|---|
 | Family DAP / MAP / stickiness table and engagement reads | **M1** | M6, M10 point here |
 | Ad decomposition (impressions × price) table and reads | **M2** | M6 (visible AI returns) points here |
-| Regional revenue / ARPP / MAP table | **M3** | — |
+| Regional revenue / impressions / price-per-ad table (from the earnings presentation) | **M3** | M2 points here for the geographic-mix read |
 | FoA revenue / OI / margin / IOMA rows | **core 3d** rows (M4 specifies; reads in M4) | — |
 | Opex-discipline read (opex growth vs revenue growth) | **M4** | M8 headcount framing points here |
 | RL revenue / loss / efficiency rows; RL loss as % of FoA OI | **core 3d** rows (M5 specifies; reads in M5) | M8 RL guide points here |
@@ -55,7 +79,8 @@ Definitions only; reads live in the owning section.
 |---|---|---|
 | **Family DAP** | Family Daily Active People — unique people who used at least one FoA service on a given day, deduplicated across apps. Unit is **people, not accounts**. | M1 |
 | **Family MAP** | Family Monthly Active People — same basis, monthly. | M1 |
-| **ARPP** | Average Revenue Per Person, by region = regional FoA revenue ÷ regional Family MAP. The denominator is MAP, not DAP; mixing them produces wrong cross-period reads. | M3 |
+| **ARPP** | Average Revenue Per Person = FoA revenue ÷ the average of Family DAP at the beginning and end of the quarter (10-Q definition). **Worldwide only** — Meta no longer discloses ARPP by region. | M3 |
+| **Revenue by user geography** | Revenue apportioned to the region where Meta estimates the ad impression was delivered, the digital good bought, or the hardware shipped. Source: the earnings presentation (10-Q MD&A as fallback). Not the same series as the 10-Q Note 2 split by customer address. | M3 |
 | **Ad impressions delivered** | YoY % change in total ad impressions served across FoA — the **volume** half of the decomposition. | M2 |
 | **Average price per ad** | YoY % change in average price realized per impression — the **price** half. Conceptually comparable to CPM but includes auction dynamics, mix, and format effects. | M2 |
 
@@ -92,7 +117,7 @@ The signature Meta disclosure: YoY % change in **ad impressions delivered** and 
 
 **Reads on the mix:**
 - **Both growing** = ideal; demand strong AND inventory expanding without cannibalization.
-- **Volume up, price down** = mix shift to lower-monetizing inventory (newer formats ramping ahead of monetization, geographic tilt to lower-ARPP regions, ad-load increases). Often a healthy "volume engine" phase, but the price drag flags whether the shift is structural or transitional.
+- **Volume up, price down** = mix shift to lower-monetizing inventory (newer formats ramping ahead of monetization, geographic tilt to lower-priced regions — regional split in M3, ad-load increases). Often a healthy "volume engine" phase, but the price drag flags whether the shift is structural or transitional.
 - **Volume flat/down, price up** = strong demand on roughly fixed inventory (targeting/measurement gains, advertiser-tier mix toward higher bidders, brand-spend acceleration). Constructive, but price growth on flat volume eventually compresses.
 - **Both falling** = demand weakening AND mix compressing — macro pullback or a platform-policy measurement disruption (M9 prompt).
 
@@ -104,20 +129,24 @@ The signature Meta disclosure: YoY % change in **ad impressions delivered** and 
 
 ## M3. Family of Apps — Geographic Revenue Mix
 
-Meta breaks out revenue and ARPP by four regions; geographic mix is the largest explanatory factor for total-company ARPP changes since per-region ARPPs differ by multiples. No core equivalent; renders here once.
+**Source: the earnings presentation** (per the Document Set; 10-Q MD&A as fallback). Meta splits revenue by user geography across four regions and breaks the ad decomposition (M2) down by the same regions. Geographic mix explains much of the worldwide price-per-ad move, because regions monetize at very different rates. No core equivalent; renders here once. Regional ARPP and regional user counts are no longer disclosed, so do not estimate them.
 
-| Region | Revenue YoY Δ% | ARPP YoY Δ% | Family MAP YoY Δ% |
-|---|---|---|---|
-| US & Canada | | | |
-| Europe | | | |
-| Asia-Pacific | | | |
-| Rest of World | | | |
+| Region | Revenue ($, this Q) | Share of total | Revenue YoY Δ% | Ad impressions YoY Δ% | Avg price per ad YoY Δ% |
+|---|---|---|---|---|---|
+| US & Canada | | | | | |
+| Europe | | | | | |
+| Asia-Pacific | | | | | |
+| Rest of World | | | | | |
+| Worldwide | | 100% | | (M2) | (M2) |
+
+Worldwide ARPP (this Q vs prior-year Q) sits under the table as one line.
 
 **Reads:**
-- **US & Canada ARPP is the cleanest demand signal** — largest advertiser base, deepest measurement, least currency noise. US&C ARPP materially above international = strong domestic demand.
-- **Europe ARPP is signal-rich** — the region most exposed to regulatory shifts; sudden softness without macro explanation usually traces to regulatory or compliance-driven targeting constraints (M9 prompt).
-- **APAC and RoW** show the fastest user growth, lowest ARPP; the question is whether ARPP is rising over time (closing the gap) or the user runway is low-quality volume diluting consolidated ARPP.
-- **FX:** use constant-currency growth where provided; otherwise note FX as a separate factor.
+- **US & Canada price per ad is the cleanest demand signal** — largest advertiser base, deepest measurement, least currency noise. US&C revenue growth running ahead of international growth = strong domestic demand.
+- **Europe is signal-rich** — the region most exposed to regulatory shifts. Sudden price or revenue softness without a macro explanation usually traces to regulatory or compliance-driven targeting constraints (M9 prompt).
+- **APAC and RoW** carry most of the impression growth at the lowest prices. The question is whether their price per ad is rising over time (closing the gap) or their volume is low-monetizing inventory diluting the worldwide price.
+- **Mix vs like-for-like (feeds M2):** if every region's price per ad grew faster than the worldwide figure, the worldwide price was held down by mix (impressions shifting toward lower-priced regions), not by weaker pricing. Say which one drove it.
+- **FX:** use constant-currency growth where provided; otherwise note FX as a separate factor. Europe and RoW carry the most currency noise.
 
 ---
 

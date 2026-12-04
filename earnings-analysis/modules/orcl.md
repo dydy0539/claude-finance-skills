@@ -116,3 +116,24 @@ Render the B-8 scoreboard as the verdict table — one row per pillar, improving
 | 6. Input constraints — which input binds next (power, accelerators, memory) | | | OR7 |
 
 **Industry-signals paragraph (the module's final output):** what this quarter's Oracle print says about (1) AI compute supply/demand balance — delivery pace, utilization, conversion share; (2) the funding environment for the buildout complex — credit reception, raise execution, self-funding trajectory; (3) component supply chains — capex composition, cost-inflation pass-through; (4) the demand ecosystem's health — OpenAI / anchor-counterparty signals, diversification pace. Preserve the buildout-tracker framing throughout.
+
+---
+
+## OR-FW. Oracle Filing Watch (applies `filing-check.md` F-6)
+
+**Filing pass only.** This block is not rendered in the earnings report. `filing-check.md` F-6 renders it when the 10-Q / 10-K is read; each row names the section whose read it updates.
+
+Oracle is tracked as a buildout, so the filing is read for the funding chain and for the obligations that build up ahead of revenue.
+
+| Watch item | Where it sits in the filing | Feeds | What would change the read |
+|---|---|---|---|
+| Leases signed but not yet commenced — total $ and the range of lease terms | Leases note | OR6 duration mismatch (B-6) | A step-up larger than the growth in 12-month RPO conversion: capacity is being committed faster than demand converts. Lease terms far longer than contract terms widen the mismatch |
+| Operating and finance lease liabilities on the balance sheet, and finance-lease additions | Leases note; supplemental cash-flow information | OR6 capex three-layer reconciliation | Finance-lease additions rising as a share of capital formation: reported capex understates the build |
+| Non-cancellable purchase obligations (hardware, data-center construction, power) | Commitments note | OR3 delivery ramp; OR6 | Obligations due within 12 months above the guided capex run-rate: the guide is light, or timing has slipped |
+| Borrowings — issuance in the quarter and after quarter-end, maturity ladder, commercial paper, term loans, covenants, undrawn facilities | Borrowings note; liquidity section; subsequent events | OR6 self-funding test and credit read | Shorter maturities, secured or project-level structures, or a new covenant: funding is getting harder before ratings move |
+| Equity raised — shares sold, proceeds, programme remaining | Equity note; Part II unregistered sales / repurchases | OR6 raise execution | Pace against the stated plan; issuance at falling prices |
+| RPO wording — total, 12-month share, and any language on cancellation, conditions or customer-supplied hardware | Revenue note (remaining performance obligations) | OR4 conversion and enforceability (B-3) | New conditional or cancellable language; the 12-month share stated differently from the call |
+| Deferred revenue and customer deposits / prepayments — amount and classification | Balance sheet; revenue note | OR4 bookings structure → OR6 prepayments as funding | Prepayments growing faster than OCI revenue: customers are funding the build (relief), and bookings overlap with financing (B-6 circularity) |
+| Concentration — any customer at or above 10% of revenue or receivables; risk-factor wording on reliance on a few AI customers | Concentration disclosure; risk factors | OR4 concentration; core 3d-2 | A primary disclosure replaces the rating-agency estimate. New wording naming dependence on one counterparty is a change even without a number |
+| PP&E by class — construction in progress vs in service; any useful-life change | PP&E note; accounting estimates | OR5 depreciation queue; `cloud.md` C-2 | Construction in progress rising faster than assets in service: the depreciation wave is further out but larger |
+| Investments in customers or suppliers, and gains or losses on them | Investments / fair value notes; non-operating income | OR6 circularity check (B-6) | A new stake in a counterparty that is also a large customer |

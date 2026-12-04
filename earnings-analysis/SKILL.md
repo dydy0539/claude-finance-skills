@@ -1,6 +1,6 @@
 ---
 name: "earnings-analysis"
-description: "Use this skill whenever the user wants to analyze a company's earnings results. Triggers include: \"run earnings on [company]\", \"run earnings analysis\", \"analyze this earnings\", \"break down the quarter\", \"what did [company] report\", \"earnings call summary\", or uploading or referencing a press release, slides, or transcript — even simple asks like \"how was the quarter\". First locates the required documents (press release or shareholder letter + transcript) in the attachments or the company's folder, fetches any that are missing through Yi's Chrome (company IR site, MarketScreener), and stops to tell the user if a must-have still cannot be obtained — no analysis starts without them. Then runs a document integrity check and produces a structured HTML report with trend charts, trailing and forward IOMA, ROIC, balance sheet and cash flow YoY analysis, guidance comparison, company-specific modules when applicable, and a condensed full-detail appendix of the press release and transcript."
+description: "Use this skill whenever the user wants to analyze a company's earnings results. Triggers include: \"run earnings on [company]\", \"run earnings analysis\", \"analyze this earnings\", \"break down the quarter\", \"what did [company] report\", \"earnings call summary\", or uploading or referencing a press release, slides, or transcript — even simple asks like \"how was the quarter\". Locates the required documents (press release or shareholder letter + transcript), fetches missing ones through Yi's Chrome, and stops if a must-have cannot be obtained. Then produces a structured HTML report with trend charts, IOMA, ROIC, balance sheet and cash flow analysis, guidance comparison, required 10-Q / 10-K disclosure blocks, company-specific modules, and a condensed appendix of the release and transcript. Also use for \"run filing check on [company]\" (10-Q / 10-K addendum once the filing lands) and \"run proxy check on [company]\" (management incentives from the proxy statement)."
 ---
 
 # Earnings Analysis Skill
@@ -20,7 +20,7 @@ Two document classes are **required**; one is optional.
 
 3. **Earnings slides / investor presentation** — supplemental visuals; check for segment detail, guidance tables, and KPIs not in the press release.
 
-If a must-have document is not supplied, **acquire it per Step 0a** (company folder first, then Yi's Chrome). If it still cannot be obtained, **stop and tell the user which documents are missing** — never proceed with partial coverage, and never substitute secondary coverage. If the optional presentation is missing, proceed and note its absence.
+If a must-have document is not supplied, **acquire it per Step 0a** (company folder first, then Yi's Chrome). If it still cannot be obtained, **stop and tell the user which documents are missing** — never proceed with partial coverage, and never substitute secondary coverage. If the optional presentation is missing, proceed and note its absence — unless a company module requires it (Step 0a item 6).
 
 ---
 
@@ -30,6 +30,7 @@ All analytical work — core sections and every industry / company / segment mod
 
 - **Numbers, guidance, and management language come only from primary documents.** Never source a disclosed metric, a guidance figure, or a management quote from secondary press coverage — secondary sources demonstrably garble carefully-chosen management language (e.g., constraint framing rendered backwards) and miss guidance updates given on the call but absent from the release.
 - **Secondary sources (press, sell-side, newsletters, trackers) are permitted only for:** third-party estimates and sizing context, out-of-cycle developments between prints, and industry cross-reads — and every such use must be **explicitly labeled** as third-party / reported, never blended with primary-sourced facts.
+- **Market data and valuation ratios come from StockAnalysis.com** (financial statistics from S&P Global Market Intelligence), taken as published, never self-computed, and labeled with source and date — per `modules/valuation.md`. They never replace primary-document figures in the core sections.
 - If a primary document is unavailable for something material, write "requires primary docs" rather than substituting coverage.
 
 ---
@@ -39,7 +40,7 @@ All analytical work — core sections and every industry / company / segment mod
 Some companies are valued on milestones, not on earnings: autonomy, robotics, med-tech, hard-tech and similar, with little or no revenue. For these the standard template misleads — growth rates off a near-zero base, IOMA, ROIC and earnings multiples carry no information. They run in **pre-revenue mode**, defined in `modules/prerev.md`.
 
 - **When it applies.** Either the company module declares it (pre-revenue mode: `aur.md`, `kdk.md`, `oklo.md`, `qs.md`; transitional mode: `gral.md`), or a company with **no module** passes all three legs of the mode test (owned by `prerev.md` D-0; summarized here for routing): (1) trailing-twelve-month revenue below ~25% of cash operating costs; (2) negative operating cash flow in each of the last four quarters; (3) by management's own description, the core product is not yet in repeatable commercial deployment. Decide this right after Step 0 and state the mode in the Step 0 report.
-- **What changes.** `prerev.md` D-0 holds the bypass map, and it **takes precedence over the core steps below wherever they conflict**. In short: the scorecard, trend-chart grid, bottom line and valuation ratios are replaced; IOMA and ROIC are suspended; revenue, profitability, guidance, balance sheet and cash flow are re-cut around product milestones, customer and partner commitments, regulatory gates, cash burn, runway, capex plan and dilution; and the milestone sections lead the report. Step 0, Source Discipline, 3h, 3j, the single-home rule and Step 6 run unchanged.
+- **What changes.** `prerev.md` D-0 holds the bypass map, and it **takes precedence over the core steps below wherever they conflict**. In short: the scorecard, trend-chart grid, bottom line and valuation ratios are replaced; IOMA and ROIC are suspended; revenue, profitability, guidance, balance sheet and cash flow are re-cut around product milestones, customer and partner commitments, regulatory gates, cash burn, runway, capex plan and dilution; and the milestone sections lead the report. Step 0, Source Discipline, 3h, 3j, the single-home rule and Step 6 run unchanged. The required disclosure blocks (see Step 3) run in both modes: each follows its parent section where the parent runs, and otherwise they render together, compact, directly before the 3c stub. Where a `prerev.md` D-section already carries the same figures (cash flow and funding in D-7; shares and dilution in D-9), that section is the home and the block points to it.
 - **Transitional mode.** A company that already sells a product but is still valued on gates it has not passed (an approval, reimbursement, funding) runs in transitional mode: the D-sections run **and** core 3a, 3b and the standard trend grid are restored, with "IOMA (Adj EBITDA basis)" in place of standard IOMA and ROIC still suspended. `prerev.md` D-0 holds the overrides.
 - **Leaving the mode is Yi's call.** `prerev.md` D-0 defines the graduation test; report its result every print and never switch silently.
 - **If `modules/prerev.md` is missing from the skill folder,** stop and tell Yi rather than falling back to the standard template.
@@ -84,10 +85,11 @@ Applies to every run, including a bare "run earnings on [company]" with nothing 
    - which folder to drop them into.
 
    Then wait for him to supply them. Do not run with partial documents, and do not backfill from coverage.
-6. **Optional presentation:** try the IR site once. If it is not found, proceed and note the absence (never blocks).
+6. **Optional presentation:** try the IR site once. If it is not found, proceed and note the absence (never blocks). **Exception — when a company module requires the presentation** (e.g., `meta.md`: revenue by region is only in the slides), acquire it with must-have effort per steps 3–4 (2–3 attempts per source, saved with the naming rule). If it still cannot be obtained, follow the module's fallback; it does not trigger the stop rule.
 7. **Trend-chart history (for Step 2b, never blocks):** the releases for the three quarters between the prior-year quarter and this one, unless the company folder already has them or the prior quarter's `_Trend_Data.json` covers them. Acquire them like the release in step 3 (IR site, or SEC EDGAR 8-K Ex. 99.1) and save them with the same naming. If one cannot be found, Step 2b plots that quarter as "n/a"; it is not a reason to stop.
+8. **Periodic filing (for the required disclosure blocks in Step 3 — never blocks):** check whether the 10-Q / 10-K for this period is filed (the company's SEC EDGAR filing list; for non-US issuers the 20-F / 6-K interim financial statements, the HKEXnews interim / annual report, or the home-market equivalent). If it is, save it per item 4 (`<TICKER>_Q<n>_<YYYY>_10Q_EDGAR.<ext>`) and use it. If it is not, find the most recent filed 10-Q / 10-K (company folder first) for the "latest filed" fallback. Say in the Step 0 report which filing the required blocks draw on, and whether this period's filing is still pending.
 
-Peer documents that a company module requests (e.g., `otis.md` OT6a, `dks.md` DKS7a, `deck.md` DECK7a, `nokia.md` NK5a, `oklo.md` OK7, `abnb.md` ABNB2a) may be acquired the same way. Their absence follows the module's own rule (usually: proceed with "stale" labels) and does not trigger the stop rule.
+Peer documents that a company module requests (e.g., `otis.md` OT6a, `dks.md` DKS7a, `deck.md` DECK7a, `nokia.md` NK5a, `oklo.md` OK7, `abnb.md` ABNB2a, `cohr.md` CO10a) may be acquired the same way. Their absence follows the module's own rule (usually: proceed with "stale" labels) and does not trigger the stop rule.
 
 **Step 0b — Parse / extract test.** For each PDF, extract text from the first page, the last page, and a middle page (use `pypdf` or equivalent). Confirm:
 
@@ -142,6 +144,7 @@ Before diving into numbers, briefly orient the reader:
 - What does the company do? (1–2 sentences, plain English)
 - What segment(s) or business lines matter most?
 - What are the 2–3 key metrics the market watches for this company?
+- What is management paid on? Quote the incentive card (`<TICKER>_Incentives.md` in the company folder, written by the proxy pass — `filing-check.md` F-9) in one or two lines. If there is no card yet, write "incentive card not on file — run the proxy check"; do not rebuild it here.
 
 If the documents don't provide enough context, use your own knowledge or note the gap.
 
@@ -228,11 +231,67 @@ Place the output under the 2b heading. The script emits inline SVG with scoped C
 
 Cover each section below in order. Use headers. Be analytical, not just descriptive — explain what the numbers mean, not just what they are.
 
+**Required disclosure blocks (every company, every report).** Ten blocks render in every report, each under its own heading directly after its parent section:
+
+| Block | Covers |
+|---|---|
+| 3a-2 | Revenue detail — splits, RPO, deferred revenue |
+| 3b-2 | Taxes, investments and other income; Level 3 assets |
+| 3d-2 | Customer concentration |
+| 3d-3 | Segment note detail — segment expenses, capex, D&A, assets |
+| 3f-2 | Inventory breakdown |
+| 3f-3 | Commitments and off-balance-sheet structures |
+| 3f-4 | Debt detail |
+| 3g-2 | Cash flow detail — the full statement's lines |
+| 3g-3 | Shares, dilution and buybacks |
+| 3j-2 | Legal, related-party and subsequent-event notes |
+
+Most of this data sits in the notes of the 10-Q / 10-K, not in the release, so one sourcing rule covers all ten. Fill each row from the first source that has it:
+
+1. **The period's own filing**, if it is filed (Step 0a item 8).
+2. **The release, presentation and call**, for whatever they give.
+3. **The latest filed 10-Q / 10-K**, for any row still empty. Show the value with its period and label it "latest filed — [period]". Add one line under the block: "to refresh when the [period] 10-Q / 10-K is filed" — the filing pass (`modules/filing-check.md` F-2) does that refresh.
+
+- **Annual-only disclosures.** Many companies give 10% customers, the tax reconciliation, the debt maturity schedule or inventory reserves only in the 10-K. Carry the 10-K figure with its fiscal year; do not write "not disclosed" for something the annual report gives.
+- **Every row stays.** A row the company gives in no filing reads "not disclosed". A block that does not apply keeps its heading and gets one line with the reason (e.g. "No inventory — software company", "No debt outstanding").
+- **Keep them compact.** Each block is one or two tables and a few lines of reads. A row that did not move and carries no read needs no comment.
+- **No estimates.** Third-party estimates (e.g. a sell-side split of a backlog by customer) go in a separate row, labelled per Source Discipline.
+- **Single home.** The data renders once. Where a company module owns a richer version (e.g. `aehr.md` AE4b, `afrm.md` AFRM7b, `open.md` OD4, `amzn-analyst-trackers.md` T6), that version renders in the core slot, and the core rows it does not cover are added to it. Where a module only carries a row for the same data inside another table (e.g. the inventory split in `cohr.md` CO4), the core block renders the figures, and the module section keeps its read and points to the block.
+- **Non-US issuers** use the equivalent filing: the 20-F and 6-K interim financial statements, the HKEXnews interim / annual report, or the home-market report.
+
 #### 3a. Revenue & Growth
 - Total revenue and YoY growth rate
 - Organic vs. reported growth if disclosed
 - Geographic or end-market breakdown if available
 - Drivers of any notable acceleration or deceleration vs. recent trend (the multi-quarter path itself is shown and read in 2b)
+
+#### 3a-2. Revenue Detail (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. One table per cut the company gives, each with this period, the prior-year period and YoY:
+
+- **By geography** — countries or regions as disclosed.
+- **By product or service line** — where the filing's revenue note is finer than the 3d segments.
+- **By channel or customer type** — direct vs indirect, enterprise vs consumer, government, as disclosed.
+- **By timing or nature** — recurring vs non-recurring, point-in-time vs over-time, subscription vs usage.
+
+Then one table for contracted and deferred revenue:
+
+| Item | This Period | Prior-Year Period | YoY Δ% | Prior Quarter | Source |
+|---|---|---|---|---|---|
+| Remaining performance obligations (RPO) | | | | | |
+| ↳ expected within 12 months ($ and % of total) | | | | | |
+| Backlog as management defines it, if different from RPO (give the definition) | | | | | |
+| Deferred revenue / contract liabilities (current + non-current) | | | | | |
+| Unbilled receivables / contract assets | | | | | |
+
+**Reads:**
+- **Mix shift** — which cut is carrying growth, and whether it changes the margin or durability read in 3b / 3d.
+- **RPO vs revenue** — RPO growing faster than revenue means the order book is still building. Check the 12-month share: a falling share means duration stretch, not near-term demand.
+- **RPO vs management's backlog** — RPO has a set accounting definition; "backlog" on a call does not. Where the two differ, say what the backlog figure adds (cancellable orders, options, unsigned awards).
+- **Deferred revenue vs revenue** — deferred revenue growing slower than revenue for consecutive quarters is an early sign of slowing billings.
+- **Contract assets growing faster than revenue** — revenue recognized ahead of billing; flag it.
+
+Organic and constant-currency growth stay in 3a. If a module already tables RPO or backlog (e.g. `cloud.md` C-3, `ai-buildout.md` B-3), that table is the home and this one points to it.
 
 #### 3b. Profitability
 - Gross margin (and YoY change)
@@ -240,9 +299,32 @@ Cover each section below in order. Use headers. Be analytical, not just descript
 - Adjusted EBITDA if disclosed
 - Note any one-time items, restructuring charges, or SBC that distort comparisons
 
+#### 3b-2. Taxes, Investments & Other Income (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. Everything between operating income and net income that the release nets into one or two lines.
+
+| Item | This Period | Prior-Year Period | Latest Fiscal Year (10-K) | Source |
+|---|---|---|---|---|
+| Effective tax rate, and the items that moved it from the statutory rate | | | | |
+| Discrete tax items in the period (each named, $) | | | | |
+| Cash taxes paid — total, and by country where the annual report gives it | | | | |
+| Valuation allowance — balance and change | | | | |
+| Uncertain tax positions — balance and change | | | | |
+| Equity-method income / (loss), by investee where named | | | | |
+| Gains / (losses) on strategic and non-marketable investments | | | | |
+| Other income / (expense) — what it is made of | | | | |
+| Level 3 (hard-to-value) assets and liabilities — balance, and what they are | | | | |
+
+**Reads:**
+- **Tax rate quality** — a rate held down by discrete items is not the run-rate. State the rate without them; it is the normalized rate 3c-2 uses.
+- **Cash taxes vs book taxes** — a wide and persistent gap is either deferral that reverses or a structure worth understanding.
+- **Equity-method losses** — the company's share of an investee's burn. Rising losses with a rising carrying value mean more capital going in.
+- **Investment gains** — marks on stakes in private companies can swing pre-tax income and EPS. State EPS growth with and without them.
+- **Level 3 growth** — more of the balance sheet valued by management's own models.
+
 #### 3c. Key Return Metrics — IOMA & ROIC
 
-The two standing return lenses, always run together and rendered side by side: **IOMA** asks how much of each new revenue dollar drops to operating profit; **ROIC** asks how much operating profit the business earns on the capital tied up to produce it. A company can post strong IOMA while ROIC erodes (margin leverage bought with a heavier capital base — typical of buildout cycles), or weak IOMA while ROIC holds (reinvestment that the existing capital base easily carries). Read the pair, not either alone.
+The two standing return lenses, always run together and rendered side by side: **IOMA** asks how much of each new revenue dollar drops to operating profit; **ROIC** asks how much operating profit the business earns on the capital tied up to produce it. A company can post strong IOMA while ROIC erodes (margin leverage bought with a heavier capital base — typical of buildout cycles), or weak IOMA while ROIC holds (reinvestment that the existing capital base easily carries). Read the pair, not either alone. 3c-2b adds **Burry's ROIC**, a stricter build of the same ratio, read against the 3c-2 figure.
 
 ##### 3c-1. IOMA — Incremental Operating Margin Analysis
 Apply Yi's IOMA framework:
@@ -332,14 +414,145 @@ The memo row is there for audit only: the gap between it and the normalized figu
 
 **Financials exception:** for banks, insurers, and lenders whose debt is operating funding (e.g. managed-care insurers, BNPL / consumer lenders), invested capital is not meaningful. Compute **ROE = annualized normalized net income ÷ average shareholders' equity** in this slot instead — the same one-time removal rules apply, plus below-the-line one-offs such as investment gains/losses and debt-extinguishment costs, each tax-effected at the normalized rate. Label it ROE and note why ROIC was replaced.
 
-**Module precedence:** where a company module defines its own ROIC variant (e.g. lease-adjusted capital, segment-level return on capex), render that variant as an extra row in this table, per the single-home rule — never as a second ROIC table elsewhere.
+**Module precedence:** where a company module defines its own ROIC variant (e.g. lease-adjusted capital, segment-level return on capex), render that variant as an extra row in this table, per the single-home rule — never as a second ROIC table elsewhere. The one standing second build is Burry's ROIC (3c-2b), which sits in this same slot; a module's Burry-specific items go in the 3c-2b table.
 
 If an input is not disclosed (e.g. a shareholder letter with no balance sheet), write "ROIC not computable — [missing input]" rather than estimating.
+
+##### 3c-2b. Burry's ROIC (fully adjusted)
+
+A second, stricter ROIC build, run whenever 3c-2 runs and rendered directly under the 3c-2 table. It follows Michael Burry's "Fully Adjusted ROIC" (Cassandra Unchained; supplied by Yi, Dec 2026). The numerator is owner's earnings with the accounting cushions taken out. The capital base includes commitments the company has signed but not yet put on its balance sheet. Burry's stated purpose: a properly calculated ROIC is the base for estimating long-term growth.
+
+**Burry's ROIC = (OE − Interest Income − Capital Lease Payments − Other Expense) ÷ (Total Capital − Operating Leases − Net Cash + Other Capital)**
+
+Use the same periods (this quarter and the prior-year quarter), the same annualization (× 4, or TTM where 3c-2 used TTM) and period-end balances as 3c-2. Reuse the 3c-2 one-time reconciliation and normalized tax rate rather than rebuilding them. Every adjustment below is applied to both periods under identical rules.
+
+**Numerator terms**
+- **OE (owner's earnings)** — Burry's definition: net income + stock compensation − the cost of dilution ± company-specific items that would otherwise distort earnings up or down. Yi's method for the dilution cost: add back stock compensation and the company-specific items, then divide by one plus the company's annual dilution pace. Buybacks play no part. They are capital allocation, how owners spend or get money back, not what owners earned. So:
+
+  **OE = (Net income + Stock compensation ± Company-specific items) ÷ (1 + dilution pace)**
+
+  - **Net income** — GAAP net income from continuing operations, including noncontrolling interests, because Total Capital includes them.
+  - **+ Stock compensation** — the GAAP stock-based compensation expense from the cash flow statement, gross (not tax-effected).
+  - **± Company-specific items** — the 3c-2 one-time items plus the below-the-line one-offs listed in the 3c-2 financials exception (investment marks, debt-extinguishment gains and losses), each tax-effected at the 3c-2 normalized rate, with the same signs as the 3c-2 reconciliation.
+  - **÷ (1 + dilution pace)** — the company's stored pace from `modules/dilution-register.md`, applied to the annualized or TTM figure. Both periods use the same pace, so the YoY change reflects operations rather than a pace revision; when the pace was revised at the latest annual review, say so once.
+  - Because OE starts from net income, interest expense stays in.
+
+- **Interest income** — non-operating interest and investment income on the cash and securities removed as Net Cash, after tax at the normalized rate. Interest earned on customer funds and booked in revenue is operating income and stays in.
+- **Capital lease payments** — principal repayments of finance leases and other financing obligations, from 3g-2. The interest on those leases is already in net income, so only the principal is deducted. Not tax-effected.
+- **Other expense** — the adjustments below. Each pre-tax amount is deducted after tax at the 3c-2 normalized rate; the tax normalization itself is already an after-tax amount. Adjustments that are not triggered collapse into one line under the table ("Not triggered: …, because …").
+  - **Normalized tax** — moves OE from the booked tax charge to the 3c-2 normalized rate: (normalized rate × GAAP pre-tax income from continuing operations) − reported income tax expense. It is positive when the booked rate is below normal, which lowers the numerator, and negative when the booked rate is above normal. The tax effect of the one-time items is already inside OE, so it is not counted again.
+  - **Forensic depreciation** — triggered when the company lengthened the useful life of a material asset class (servers, network equipment, fab tools, vehicles) in the last three fiscal years. Amount, in order of preference: (1) the company's disclosed effect of the change on depreciation for the period; (2) derived, when the class's gross cost and both lives are disclosed: gross cost ÷ prior life − gross cost ÷ current life; (3) the last disclosed annual effect carried forward, labelled with its year; otherwise "flagged, not quantified". The benchmark is the company's own prior life. A module may set a shorter economic life (for example for AI accelerators), with its reason. Where lives were shortened, no adjustment is needed; say so.
+  - **Forensic amortization** — triggered when the company capitalizes costs most companies expense (internal-use and capitalized software, capitalized contract-acquisition costs, other capitalized development costs), or lengthened an amortization period. Amount = costs capitalized in the period − amortization of those costs in the period, from the note or the cash flow statement: the period restated as if those costs were expensed. Add any disclosed effect of a longer amortization period. Capitalization that is the industry norm (content at streamers, film costs) is excluded unless the module says otherwise.
+  - **Cyclical adjustment** — triggered for cyclical businesses (memory, semiconductor equipment, commodities, autos, housing, shipping, chemicals) or when the company module flags it. Amount = (period operating margin − mid-cycle operating margin) × period revenue. Mid-cycle margin is the average of the company's own annual operating margins over the last seven fiscal years, unless the module sets the cycle window. The adjustment is positive at the top of the cycle, which lowers the numerator, and negative at the bottom, which raises it. Derived from the company's 10-Ks; label it derived.
+  - **Many others** — company-specific items a module defines, each as a named row.
+
+**Dilution pace** — the company's general rate of dilution from equity compensation, in % per year. It is set once and reviewed once a year, not rebuilt each quarter.
+- **Read it from the register.** Use the value in `modules/dilution-register.md` when one is on file. Don't re-derive it from the quarter's share issuance: quarterly issuance swings with vesting seasonality, and 3g-3 already shows the quarter as context.
+- **Establish it** when the company has no entry, or when a 10-K newer than the entry's review date is out:
+  - Start from any dilution or share-issuance guidance the company gives.
+  - Check the guidance against the last two to three fiscal years in the 10-K. Each year's rate is shares delivered under equity compensation (RSUs and PSUs vested, options exercised, ESPP shares) ÷ shares outstanding at the start of the year.
+  - Count delivered shares gross, before shares withheld for taxes. Net settlement is economically an issue followed by a buyback, and buybacks stay out.
+  - Use full fiscal years only.
+  - Exclude one-time issuance: shares issued to acquire a company, warrant conversions by business partners, offerings and at-the-market sales, convertible conversions. Name each one excluded.
+  - Set the pace as a round figure close to the recent history (e.g. "≈3%"). Without guidance, use the history. Where guidance and history differ by more than about 0.5 pt, use the history unless the company gives a reason for the change, and note it.
+- **Write it back.** The skill files can't be edited during a run. Show the pace and its basis in the 3c-2b table, and end the report with a "Dilution register update" line: the full register row, for Yi to install.
+- **Annual review.** The filing pass reviews the pace when the 10-K lands (`filing-check.md` F-7). Yi can also ask for a review at any time.
+
+**Denominator terms (period-end)**
+- **Total capital** = total debt (short- and long-term, including the current portion, finance lease liabilities and other financing obligations) + operating lease liabilities + total equity including noncontrolling interests. This is the data-vendor convention the formula assumes.
+- **Operating leases** — subtract the whole operating lease liability. Operating leases are treated as rent, which is already in OE. The image labels this term "LT Operating Leases"; the current portion is subtracted too, because Total Capital includes it.
+- **Net cash** = cash and equivalents + short-term investments + long-term marketable securities, **freely deployable only**. Burry's key rule: only cash that could go to shareholders comes off. Restricted cash, cash at regulated subsidiaries held against capital requirements, customer funds, collateral, cash management says the business needs to operate, and crypto holdings all stay in capital. Where any of these sit inside the cash and securities lines, exclude them from Net Cash. Use only disclosed amounts and never assume an operating-cash percentage. Strategic, non-marketable and equity-method stakes are not net cash.
+- **Other capital** — productive capital that Total Capital does not carry, each item named:
+  - Non-cancellable purchase obligations, take-or-pay and capacity commitments, and leases signed but not yet commenced, from 3f-3, at the full undiscounted amounts disclosed. Prepayments and deposits already paid are on the balance sheet and are not added again.
+  - Customer float, settlement assets and loans held for settlement, when the matching customer or settlement liability is not debt (the usual case).
+  - Add a balance only when Total Capital does not already carry it. Restricted cash and crypto are already funded inside Total Capital. They enter the capital base by staying out of Net Cash, not by being added a second time.
+  - Where commitments are disclosed only annually, use the latest filed figure for each date, labelled with its period.
+
+**Render one Burry's ROIC table**, directly under the 3c-2 table:
+
+| Item | This Quarter | Prior-Year Quarter | YoY Δ | Source |
+|---|---|---|---|---|
+| GAAP net income (continuing operations, incl. NCI) | | | | |
+| + Stock-based compensation (GAAP expense) | | | | |
+| ± Company-specific items (3c-2 one-time items and below-the-line one-offs, after tax) | | | | |
+| = Earnings before dilution (annualized or TTM) | | | | |
+| ÷ (1 + dilution pace) — pace and its basis from the register | | | | |
+| **OE (owner's earnings)** | | | | |
+| − Interest income on cash & securities (after tax) | | | | |
+| − Capital lease principal (3g-2) | | | | |
+| − Other expense: normalized tax, then one row per triggered item after tax (forensic depreciation, forensic amortization, cyclical adjustment, module items) | | | | |
+| **Burry numerator** (annualized or TTM — say which) | | | | |
+| Total capital (debt incl. all lease liabilities + equity incl. NCI) | | | | |
+| − Operating lease liabilities | | | | |
+| − Net cash, freely deployable (gross cash & securities less amounts kept in capital, each named) | | | | |
+| + Other capital: one row per item | | | | |
+| **Burry capital** | | | | |
+| **Burry's ROIC** | X% | Y% | ±bps | |
+| Gap vs 3c-2 ROIC (normalized) | ±pts | ±pts | ±pts | |
+
+Under the table, add one line naming the two items that account for most of the gap to the 3c-2 ROIC.
+
+**Reading it:**
+- Use the 3c-2 bands, and expect Burry's ROIC to sit lower by construction. **The gap is the read.** It shows how much of the reported return rests on useful-life and capitalization choices, SBC valued at grant date, lease structures, and commitments not yet on the balance sheet. A gap that widens while the 3c-2 ROIC holds steady means returns are increasingly flattered by these items. A gap that narrows means those cushions are unwinding.
+- **OE above GAAP net income** means the stock compensation added back exceeded the dilution charge. This is common for heavy-stock-comp companies. Where GAAP net income is negative but OE is positive, flag it: the positive figure rests on the stock compensation add-back.
+- In buildout cycles (data centers, fabs), finance-lease principal, purchase obligations and leases not yet commenced load Burry's capital before the capacity earns anything. Showing that is the purpose of the measure. Tie the read to 3f-3 and, where it is loaded, `ai-buildout.md`.
+
+**Exceptions:**
+- **Pre-revenue mode:** suspended along with 3c-2.
+- **Financials exception:** where ROE replaces ROIC (banks, insurers, balance-sheet lenders), Burry's ROIC is not run; write one line, "n/a — financials exception". Payments, brokerage and crypto platforms that are not balance-sheet lenders do run it; the customer-float and settlement lines exist for them.
+- **Distorted inputs:** for a negative numerator, report it and mark the interpretation n/m. If Burry capital is at or below zero, or under ~10% of the 3c-2 invested capital (deep negative equity from buybacks), write "n/m — capital base distorted by book equity" and rely on 3c-2.
+- **Missing inputs:** write "not disclosed" in the row and say whether leaving it out flatters the result. Never estimate beyond the derived formulas above. With no balance sheet: "Burry's ROIC not computable — [missing input]".
+- **Source discipline:** every input comes from primary documents. Burry's own published figures for a company are third-party estimates — a labelled cross-read at most, never an input.
+- Yi may say "skip Burry's ROIC" or "Burry's ROIC only".
 
 #### 3d. Segment Breakdown
 - Revenue and growth by segment (table format if 3+ segments)
 - Which segment drove the beat or miss?
 - Any inflection points — a segment turning profitable, a new product line ramping, etc.
+
+#### 3d-2. Customer Concentration (required)
+
+Sourced per the required-disclosure rule at the top of Step 3.
+
+| Item | This Period | Prior-Year Period | Latest Fiscal Year (10-K) | Source |
+|---|---|---|---|---|
+| Customers at or above 10% of revenue — count, and each one's share (named, or "Customer A / B / C" as the filing labels them) | | | | |
+| Top-customer / top-five / top-ten share, if disclosed | | | | |
+| Customers at or above 10% of accounts receivable | | | | |
+| Share of revenue through distributors, resellers or platforms, if disclosed | | | | |
+| Largest counterparty's share of RPO / backlog, if disclosed | | | | |
+
+- **"No customer above 10%" is a disclosure.** Record it with its source; it is not "n/a".
+- **Businesses without classic customers** use the nearest equivalent and say so: merchant or partner concentration for payments and lenders, platform or distribution-partner concentration for consumer apps, payer or state-contract concentration for insurers.
+- **Anonymized customers.** Where the filing says "Customer A", identify the customer only from primary sources (the customer's own filings, a joint release). Otherwise give the likely name as a labelled third-party read.
+
+**Reads:**
+- **Direction** — concentration rising or falling against the prior year and the last 10-K, and whether the change comes from one customer growing or the rest shrinking.
+- **Receivables vs revenue** — a customer with a larger share of receivables than of revenue points to back-loaded shipments or longer terms; cross-check the 3f receivables line.
+- **Linked counterparties** — note where a large customer is also an investor, an investee or a supplier.
+- **Supply-chain cross-read** — a named or identifiable 10% customer is a dependency in both directions; route it to the module or tracker that follows that customer.
+
+Customer wins, losses and renewals stay in 3j.
+
+#### 3d-3. Segment Note Detail (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. The filing's segment note is usually richer than the release's segment table. Add these as extra rows of the 3d table, per segment — one segment table, not two:
+
+| Per segment | This Period | Prior-Year Period | YoY Δ% | Source |
+|---|---|---|---|---|
+| Significant segment expenses — each line the note gives | | | | |
+| Segment profit, on the measure the note defines | | | | |
+| Capital expenditure / additions to long-lived assets | | | | |
+| Depreciation and amortization | | | | |
+| Segment assets | | | | |
+| Corporate / unallocated costs and other reconciling items | | | | |
+
+Single-segment companies still disclose their significant expense lines; render those.
+
+**Reads:**
+- **Which expense line moved segment margin** — the note often answers what the call left vague.
+- **Capex by segment against that segment's growth** — where the capital is going, and whether revenue is following.
+- **Reconciling items** — costs growing outside the segments flatter segment margins.
 
 #### 3e. Guidance
 
@@ -439,6 +652,69 @@ Compare each line item to the **same quarter in the prior year** (not sequential
 
 In 1–2 sentences, score the balance sheet as **strengthening / stable / weakening** YoY based on the combined read.
 
+#### 3f-2. Inventory Breakdown (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. The prior-quarter column is there because composition moves faster than the YoY view shows.
+
+| Item | This Quarter | Prior-Year Quarter | YoY Δ% | Prior Quarter | Source |
+|---|---|---|---|---|---|
+| Raw materials | | | | | |
+| Work in process | | | | | |
+| Finished goods | | | | | |
+| **Total inventory** (ties to 3f) | | | | | |
+| Inventory write-downs / reserve charges in the period (and reversals, or sales of written-down stock) | | | | | |
+| Days of inventory (inventory ÷ annualized cost of revenue × 365) | | | | | |
+
+Use the company's own categories where they differ (e.g. homes in renovation / listed / under contract). Where only one total is given (most retailers), the composition rows read "not disclosed". Purchase commitments for inventory are in 3f-3.
+
+**Reads:**
+- **Finished goods growing faster than revenue** — demand softer than the build plan, or channel fill; look for management's explanation.
+- **Raw materials and work in process growing ahead of finished goods** — a build ahead of a ramp, or strategic component pre-buys; tie to the guidance in 3e.
+- **Write-downs** — a charge depresses gross margin now, and later sales of written-down stock lift it. Quantify both and note the effect in 3b.
+- **Days of inventory** — the trend against the prior year and the prior quarter; pair it with the 3f payables read.
+
+No inventory: keep the heading and write one line (e.g. "No inventory — software / financial company").
+
+#### 3f-3. Commitments & Off-Balance-Sheet (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. Obligations that are signed but not yet on the balance sheet.
+
+| Item | This Period | Prior Quarter | Prior-Year Period | Source |
+|---|---|---|---|---|
+| Non-cancellable purchase obligations — total, and the part due within 12 months | | | | |
+| Capacity reservations, supplier prepayments and deposits paid | | | | |
+| Take-or-pay and minimum-volume contracts | | | | |
+| Leases signed but not yet commenced — $ and lease terms | | | | |
+| Operating and finance lease liabilities on the balance sheet | | | | |
+| Variable interest entities, guarantees, unconsolidated financing or project vehicles | | | | |
+
+**Reads:**
+- **Commitments due within 12 months against the capex and cost-of-revenue run-rate** — well above it means spending is about to step up, or guidance is light.
+- **Leases not yet commenced** — capacity that is committed before it reaches the balance sheet. A step-up is a forward capex signal, for the company and for its suppliers.
+- **Prepayments and reservations paid** — the company is securing scarce supply. It is also exposure if demand turns.
+- **Off-balance-sheet vehicles** — who carries the debt, who guarantees it, and what would bring it back onto the balance sheet.
+
+#### 3f-4. Debt Detail (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. The totals are in 3f; this is the structure behind them.
+
+| Item | This Period | Prior Quarter | Latest Fiscal Year (10-K) | Source |
+|---|---|---|---|---|
+| Maturity schedule — by year for the next five years, then thereafter | | | | |
+| Fixed vs floating mix; weighted-average interest rate | | | | |
+| Issued and repaid in the period, and after quarter-end | | | | |
+| Covenants — which ones, and the headroom where given | | | | |
+| Undrawn committed facilities; commercial paper outstanding | | | | |
+| Convertible debt — conversion price and shares underlying | | | | |
+
+**Reads:**
+- **Maturities in the next 24 months against liquidity plus free cash flow** — covered, or dependent on refinancing.
+- **Refinancing cost** — maturing coupons against current market rates; the interest-expense step-up this implies.
+- **Covenant headroom narrowing** — flag before it binds.
+- **Convertibles** — carry the underlying shares into the 3g-3 dilution read.
+
+No debt: keep the heading and write "No debt outstanding", with any undrawn facility.
+
 #### 3g. Cash Flow Statement (YoY)
 
 Compare same-period vs. prior year (quarter or YTD — note which). The goal is to (a) decompose the YoY change in operating cash flow, (b) isolate one-time items, (c) separate real capex from financial-instrument flows, and (d) lay out capital allocation.
@@ -530,6 +806,70 @@ Some companies telegraph an end-of-FY (or end-of-period) diluted share count tar
 
 In 1–2 sentences, characterize the period's capital allocation posture (returning cash to shareholders / reinvesting / deleveraging / refinancing / accumulating cash) — and whether the trailing YoY share count change AND the forward FY-end share-count guide are consistent with that posture.
 
+#### 3g-2. Cash Flow Detail (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. Releases often condense the cash-flow statement or leave it out. From the full statement, add the lines the 3g tables lack:
+
+| Item | This Period | Prior-Year Period | YoY Δ$ | Source |
+|---|---|---|---|---|
+| Working-capital lines — each one (receivables, inventory, payables, accrued liabilities, deferred revenue, other) | | | | |
+| Principal repayments of finance leases and other financing obligations | | | | |
+| Assets acquired under finance leases and other non-cash investing or financing activity | | | | |
+| Capital expenditure incurred but not yet paid (in payables) | | | | |
+| Cash interest paid; cash taxes paid | | | | |
+| **Free cash flow after finance-lease principal** (3g free cash flow − principal repayments above) | | | | |
+| **Lease-adjusted capital formation** (3g total operating capex + assets acquired under finance leases) | | | | |
+
+A 10-Q cash-flow statement is year-to-date. Derive the quarter as this year-to-date figure minus the prior quarter's, and label it derived.
+
+**Reads:**
+- **Finance leases** — when leases fund a rising share of the asset base, free cash flow defined as operating cash flow minus capex overstates what is left. State the gap between the company's figure and the after-lease figure, and its direction.
+- **Working capital** — name the line that drove the swing, and say whether it is timing or structural.
+- **Unpaid capex** — a rising balance means cash capex understates the build and the cash goes out in coming quarters.
+
+Where a module owns a fuller bridge (e.g. `amzn-analyst-trackers.md` T6), that bridge is the home.
+
+#### 3g-3. Shares, Dilution & Buybacks (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. The 3g share-count table uses weighted averages; this block uses actual shares, from the statement of shareholders' equity.
+
+**Share roll-forward for the quarter:**
+
+| Item | Shares | Source |
+|---|---|---|
+| Shares outstanding — start of quarter | | |
+| + Issued under equity compensation (vesting, exercises, employee purchase plan) | | |
+| + Issued for offerings, at-the-market sales, acquisitions, conversions | | |
+| − Repurchased (and shares withheld for taxes, if shown) | | |
+| Shares outstanding — end of quarter | | |
+| **Net change in the quarter** — shares, %, and annualized % | | |
+| **Gross dilution before buybacks** — %, and annualized % | | |
+
+**Check against Yi's dilution assumption.** Compare the annualized net change and the gross dilution rate with the dilution Yi assumes for the company — in the company module, in his valuation for it, or as he states in the conversation. Say whether the quarter ran above, at or below the assumption, and by how much. If no assumption is on file, give the actual rates and say that none is on file; never supply one.
+
+**Stock compensation still to come:**
+
+| Item | This Period | Prior-Year Period | Source |
+|---|---|---|---|
+| Unrecognized compensation cost | | | |
+| Weighted-average period over which it will be recognized | | | |
+| Implied forward annual stock compensation (unrecognized cost ÷ period) | | | |
+| Awards outstanding and granted in the period (RSUs, PSUs, options) | | | |
+| Shares excluded from diluted EPS as anti-dilutive | | | |
+
+**Buyback table, by month:**
+
+| Month | Shares bought | Average price paid | $ spent | Month's share-price range (market data) | Authorization remaining |
+|---|---|---|---|---|---|
+
+**Reads:**
+- **Net vs gross** — how much of the buyback only offsets issuance to employees.
+- **Forward stock compensation** — the implied run-rate against the current expense: rising means dilution pressure ahead even if this quarter looked clean.
+- **Anti-dilutive shares** — shares that enter the diluted count once the company is profitable or the share price clears the strike. Add convertible shares from 3f-4.
+- **Buyback timing** — average price paid against each month's range: buying into weakness, or buying at highs.
+
+No buyback in the period: one line.
+
 #### 3h. Language Shifts vs. Prior Quarters
 
 The Condensed Source Appendix (Step 6) already carries the prepared remarks and every Q&A exchange, so this section does **not** summarize themes, remarks or analyst questions. Its only job is the comparison the appendix cannot make on its own: **how management's language changed versus prior quarters.**
@@ -577,7 +917,7 @@ The categories below are common buckets where catch-all items typically arise. U
 - **Executive and board changes** — CEO / CFO / division-head transitions, board additions or departures, succession-plan disclosures. Even when not financially material, leadership transitions often signal strategic shifts.
 - **Currency, tax, and below-the-line items** — material FX impacts on YoY comparisons (note constant-currency growth where disclosed), unusual tax items (one-time true-ups, jurisdiction shifts, deferred-tax adjustments, R&D credit items), pension or OPEB mark-to-market, gains/losses on minority equity stakes carried at fair value, mark-to-market on non-marketable strategic investments.
 - **Macro and geographic exposure changes** — newly disclosed country / region risk (sanctions, regulatory changes, demand shifts), changes in geographic revenue mix, shifts in disclosed currency exposure, customer-concentration changes by geography.
-- **Customer concentration and major customer dynamics** — disclosed top-customer revenue share, gain or loss of large customers, contract renewals / non-renewals, large multi-year deal signings.
+- **Major customer dynamics** — gain or loss of large customers, contract renewals / non-renewals, large multi-year deal signings. The concentration figures themselves live in 3d-2.
 - **Supply chain, sourcing, and procurement** — disclosed supply constraints, supplier concentration, inventory pre-builds against tariff or sourcing risk, cost-input changes (commodity, labor, freight), tariff exposure quantification.
 - **ESG, governance, or reputational items** — only if material and disclosed (data breaches, safety incidents, governance disputes, activist involvement, proxy fight outcomes). Avoid commenting unless the company itself surfaced it or it's clearly material.
 - **Anything material from analyst Q&A not already captured** — sometimes the most important quarter-defining exchanges happen in Q&A rather than prepared remarks. If an analyst question yielded a meaningful disclosure (or a meaningful refusal to disclose), capture it here even if the topic is awkward to fit elsewhere.
@@ -591,6 +931,23 @@ Keep this section terse. For each item, write:
 - **Flag for follow-up** if it warrants tracking in coming quarters
 
 If nothing material is captured this quarter, write "Nothing material beyond what's covered in 3a–3h this quarter" and move on. Do not pad this section with restated points from earlier sections — its value is precisely in catching what would otherwise be missed.
+
+#### 3j-2. Legal, Related-Party & Subsequent-Event Notes (required)
+
+Sourced per the required-disclosure rule at the top of Step 3. 3j keeps what surfaced in the release and on the call; the figures from the filing notes live here.
+
+| Item | This Period | Prior Filing | Source |
+|---|---|---|---|
+| Litigation and contingencies — amount accrued, any "reasonably possible" loss range, new or changed matters | | | |
+| Related-party transactions — counterparty, nature, amount | | | |
+| Subsequent events — every item the note lists | | | |
+
+A row with nothing to report says so with its source (e.g. "No related-party transactions disclosed — 10-Q").
+
+**Reads:**
+- **Accruals and loss ranges** — a range appearing or widening means management now sees a loss as more likely; compare with what was said on the call.
+- **Related parties** — new or growing dealings with directors, officers, large holders or affiliates, and whether the terms are described.
+- **Subsequent events** — mark which were already known from the call and which are new.
 
 ---
 
@@ -614,7 +971,7 @@ Structure of the report itself:
 - Start with **Company Context** (2–3 sentences)
 - Then the **Scorecard table**
 - Then the **Operating Trend Charts** (Step 2b), directly after the scorecard
-- Then **Detailed Sections** (3a–3h, then 3j; 3i is retired) with clear headers — 3c renders IOMA and ROIC together as the key return metrics
+- Then **Detailed Sections** (3a–3h, then 3j; 3i is retired) with clear headers — 3c renders IOMA, ROIC and Burry's ROIC (3c-2b) together as the key return metrics; the ten required disclosure blocks (3a-2, 3b-2, 3d-2, 3d-3, 3f-2, 3f-3, 3f-4, 3g-2, 3g-3, 3j-2) render in every report, each after its parent section
 - Then **Bottom Line**
 - Then any industry / company / valuation module sections (per Step 5)
 - End with the **Condensed Source Appendix** (Step 6) — always the last section of the report
@@ -707,6 +1064,7 @@ Use the company name, ticker, or document content to classify the industry. If a
 | Broadcom | AVGO | `modules/avgo.md` |
 | Carvana | CVNA | `modules/cvna.md` |
 | Chime Financial | CHME | `modules/chime.md` |
+| Coherent Corp. (photonics tracker on Yi's six priorities: CPO / NPO / PhotonLink adoption on an A0–A5 stage ladder with a slip log; end-market scoreboard — Datacenter, Communications (scale-across vs telecom), Industrial and its sub-markets — with segment profit and segment IOMA from the 10-Q; supply tightness — InP output index, 6-inch sites, internal / external mix, substrates, inventory read and a CONSTRAINED / TIGHT / BALANCED / EASING verdict; LTA ledger that classifies each headline as binding minimum, forecast or capacity right and traces up-front payments to contract liabilities; transceiver engine with a growth-vs-capacity lag test; product roadmap ledger; complements: funding chain (capex, self-funding and co-funding ratios, usable liquidity vs headline cash), gross-margin bridge to the 45% target, targets ledger with required-pace math, claim-check cross-examination vs Lumentum, InnoLight and Eoptolink plus the copper cross-read — fetch or ask Yi for same-quarter peer prints, see CO10a; grade growth pro forma (two divestitures); fiscal year ends June 30; **needs the 10-Q** for segment profit, contract liabilities and debt facilities — the release has none of them) | COHR | `modules/cohr.md` |
 | Deckers Brands (brand-by-brand tracker on Yi's three priorities: HOKA and UGG net sales growth with a growth-quality verdict — earned / channel-led or sell-in-led / slowing — including UGG's September-quarter sell-in → December-quarter sell-through test; HOKA and UGG segment income from operations with a per-brand margin bridge, marketing productivity and segment IOMA; Other brands (Teva) health ladder on a like-for-like basis; strip IEEPA tariff refunds — booked inside segment cost of sales — before grading any margin, operating income or guidance change; IOMA on GAAP operating income (no adjusted OI) with an ex-refund variant; ROIC on trailing twelve months; needs the 10-Q / 10-K segment note — the release carries brand net sales only; cross-examines attributions vs DICK'S and On, plus Academy / JD / Nike / Birkenstock — fetch or ask Yi for same-quarter peer prints; see DECK7a) | DECK | `modules/deck.md` |
 | DICK'S Sporting Goods (two-business tracker: core DICK'S intact + Foot Locker inflection stage ladder; cross-examines attributions vs Academy / JD North America / Nike — fetch or ask Yi for same-quarter peer prints; see DKS7a) | DKS | `modules/dks.md` |
 | Duolingo | DUOL | `modules/duol.md` |
@@ -714,7 +1072,7 @@ Use the company name, ticker, or document content to classify the industry. If a
 | Klarna Group (BNPL-to-everyday-finance tracker, four pillars drawn from the Affirm and Chime modules: network growth and revenue per consumer; Fair Financing / card / membership shift with a product stage ladder; credit by product and cohort with growth-timing and offload-adjusted provision tests; TMD framework with comparability adjustments, U.S. vs ex-U.S. margin curve and drop-through; funding, loan sales and a fair-value classification switch watch; guidance credibility with basis-adjusted beats and a reframing log; claim ledger and Affirm cross-read — use the same-calendar-quarter Affirm release (Klarna Q3 = Affirm fiscal Q1) or ask Yi, see KL10; foreign private issuer — the must-have is the 6-K Ex. 99.2 earnings release, not the short Ex. 99.1 press release; IOMA on AOI with ΔTMD/ΔRevenue and drop-through beside it; ROE replaces ROIC per the 3c-2 financials exception) | KLAR | `modules/klar.md` |
 | Kodiak AI (**pre-revenue mode** — also loads `modules/prerev.md`; driverless-trucking tracker: capability ladder by domain — industrial, public-highway long-haul, defense — with a launch-scope watch; customer-owned fleet and hours-per-truck tracker; order ledger that counts only binding orders with a delivery window; platform and upfit capacity; funding leads the bottom line — runway, financing-stance claim, warrants and redeemable preferred in the diluted bridge; net income not read (warrant fair-value swings); cross-read vs Aurora — fetch or ask Yi for the same-quarter shareholder letter, see KD7) | KDK | `modules/kdk.md` |
 | Marvell Technology | MRVL | `modules/mrvl.md` |
-| Meta Platforms | META | `modules/meta.md` |
+| Meta Platforms (also needs the quarterly **earnings presentation** — a separate PDF on the IR site — for revenue by user geography and regional impressions / price per ad in M3; see the module's Document Set) | META | `modules/meta.md` |
 | Microsoft | MSFT | `modules/msft.md` |
 | Micron Technology | MU | `modules/mu.md` |
 | MiniMax Group (model-lab tracker — also loads `modules/model-lab.md`; five proposed pillars: open-platform engine with run-rate conversion test, gross-margin recovery test by line and by half, consumer products (Talkie / Xingye / Hailuo) as a second leg that pays its way, multimodal frontier vs R&D cost, funding chain and the 2027 convertible; half-yearly reporter in US dollars — the must-have is the HKEXnews interim / annual results announcement plus a verbatim call transcript; IOMA on a derived adjusted operating loss with the loss-maker reading scale; ROIC n/m with frontier coverage and burn multiple in its place; cross-read vs Zhipu — fetch or ask Yi for the same-half announcement, see MM8) | 0100.HK | `modules/minimax.md` |
@@ -746,7 +1104,8 @@ Use the company name, ticker, or document content to classify the industry. If a
 
 | Module | When to load | Module file |
 |---|---|---|
-| Valuation | Always — load for every earnings analysis | `modules/valuation.md` |
+| Valuation (ratios as published on StockAnalysis.com — S&P Global Market Intelligence data; never self-computed) | Always — load for every earnings analysis | `modules/valuation.md` |
+| Dilution register (stored equity-compensation dilution pace per company, for OE in Burry's ROIC) | Whenever 3c-2b runs — read the company's row only | `modules/dilution-register.md` |
 
 ### Business-segment modules (load when triggered by a company-specific module)
 
@@ -764,6 +1123,12 @@ A stage module changes the **shape of the core report** for companies at a parti
 | Stage module | Triggered by | Module file |
 |---|---|---|
 | Pre-revenue / development-stage template (D-0 to D-13) | Currently `aur.md`, `kdk.md`, `oklo.md`, `qs.md` (pre-revenue mode) and `gral.md` (transitional mode); any company with no module that passes the pre-revenue mode test. Future: other pre-revenue company modules (med-tech, hard-tech) | `modules/prerev.md` |
+
+### Pass modules (separate runs — not part of the earnings report)
+
+| Module | Triggered by | Module file |
+|---|---|---|
+| Filing check (10-Q / 10-K addendum, F-0 to F-8) and proxy pass (management incentives, F-9) | "run filing check on [company]", "run proxy check on [company]", or a new filing surfaced by the filing monitor | `modules/filing-check.md` |
 
 ### Routing logic
 1. **Always** load `modules/valuation.md` — it runs for every company. In pre-revenue mode, `prerev.md` D-11 replaces its V1, V3 and V4; V2 and V5 still run.
@@ -857,14 +1222,26 @@ Before cutting anything, ask: **would a reader of only this appendix lose any in
 
 ---
 
+## Filing Pass and Proxy Pass (separate runs — `modules/filing-check.md`)
+
+The earnings report never waits for the 10-Q / 10-K. When the filing lands — or when Yi says "run filing check on [company]" — read `modules/filing-check.md` and run F-0 to F-8 (plus F-7 for an annual filing). It is a diff: what the filing adds, changes or contradicts against the release, the call and the prior filing. It refreshes the required disclosure blocks, renders the company module's **Filing Watch** block if it has one (currently `orcl.md`, `amzn.md`, `afrm.md`, `cohr.md`), and leads with what changes in the earnings report's signals. Output: `<TICKER>_<PERIOD>_Filing_Addendum.html` in the company folder. The earnings report is not rewritten.
+
+When the proxy statement lands — or when Yi says "run proxy check on [company]" — run `filing-check.md` F-9: pay mix (performance vs tenure), bonus criteria, cash vs stock split, equity conditions, and changes against the prior proxy. Output: `<TICKER>_<FY>_Proxy_Incentives.html` plus the five-line incentive card `<TICKER>_Incentives.md`.
+
+Step 0 of the earnings workflow does not apply to these passes; `filing-check.md` F-0 sets their document rules. Source Discipline and the single-home rule apply unchanged.
+
+---
+
 ## Notes
 
 - The press release / shareholder letter and the transcript are **must-have** (per the Inputs section). If either is missing, stop at Step 0 and ask the user. The presentation is optional; note its absence and proceed.
 - If a metric is not disclosed, say so rather than leaving a blank
+- The ten required disclosure blocks (3a-2, 3b-2, 3d-2, 3d-3, 3f-2, 3f-3, 3f-4, 3g-2, 3g-3, 3j-2) render in every report, for every company and in every mode. They draw on the period's 10-Q / 10-K when it is filed, and otherwise on the latest filed one, labelled with its period
+- The filing pass and the proxy pass (`modules/filing-check.md`) are separate runs with their own outputs. They never delay or rewrite an earnings report
 - For non-US companies, note currency and any FX impact on growth rates
 - IOMA is Yi's custom framework — always run it unless the user says to skip it, or the company is in pre-revenue mode (suspended per `prerev.md` D-0, with a transition variant once recurring revenue appears)
 - The Operating Trend Charts (Step 2b) run for every company, right after the scorecard. They cover five actual quarters plus the guided quarter, one chart per item, with an FY panel when FY guidance exists. Missing history shows as "n/a" and never blocks the report. Save `<PREFIX>_<PERIOD>_Trend_Data.json` with the report
-- ROIC (3c-2) is a standing core metric, run alongside IOMA for every company unless the user says to skip it or the company is in pre-revenue mode; financials substitute ROE per 3c-2. It is always computed on a normalized basis — one-time effects removed from operating income, the tax rate, and invested capital in both periods, with the reconciliation shown
+- ROIC (3c-2) is a standing core metric, run alongside IOMA for every company unless the user says to skip it or the company is in pre-revenue mode; financials substitute ROE per 3c-2. It is always computed on a normalized basis — one-time effects removed from operating income, the tax rate, and invested capital in both periods, with the reconciliation shown. Burry's ROIC (3c-2b) runs alongside it, with the same exceptions, and the gap between the two is the read
 - Always check for an applicable module — industry or company-specific — before finalising output
 - Step 0 (Document Acquisition & Integrity Check) is **not optional** — always locate/acquire the must-haves first (0a), stop if either cannot be obtained, and always summarize results to the user before starting analytical work
 - The Condensed Source Appendix (Step 6) always closes the report; it currently **excludes the financial statement tables** (narrative content only — may be revisited later)
