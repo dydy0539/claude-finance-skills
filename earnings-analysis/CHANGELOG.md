@@ -2,7 +2,80 @@
 
 Most recent updates first.
 
-## 2026-12-04 (latest) — Burry's ROIC (core 3c-2b)
+## 2026-12-09 (latest) — Thesis notes module (`modules/thesis.md`, TH-1–TH-7)
+
+Per Yi: he will start writing his own thoughts and thesis on some stocks. It is not a required section. When he asks to add his notes, they go into the quarterly earnings report, **at the top**, and every time new information comes out (an earnings release, a 10-Q / 10-K, a conference transcript) the skill checks whether what he wrote still holds.
+
+- **Storage (TH-1).** One file per company, `<TICKER>_Thesis.md`, in the company folder next to the reports (same pattern as `<TICKER>_Incentives.md`). It holds Yi's notes verbatim, with permanent IDs (T1, T2 …), dates, edit history and a Retired list, plus a drafted **Test** per note (holds if / breaks if / evidence / horizon; Yi's own break conditions quoted verbatim). It holds no verdicts, so scheduled passes can read it without writing to it.
+- **Adding notes (TH-2).** "add my notes to [company]": save the notes, draft the tests and show them to Yi, run the check, and insert `# 0. Thesis Check` at the top of the latest quarterly report (the `.md` edited, the `.html` rebuilt with the same CSS and token replacement). Nothing else in that report changes; older reports stay as written. With no report yet, a standalone check is written.
+- **Tests (TH-3).** The narrowest test that fits Yi's words. Valuation notes are tested on StockAnalysis figures; notes that rest on management's explanation are tested the claim-check way (management's account is a hypothesis), using what the report and its modules already hold.
+- **Verdicts (TH-4).** Confirmed / Holds / Strained / Broken / Untested, as badges. The evidence decides in both directions, Broken and Strained are stated in the first line, one quarter against a multi-year note is Strained unless the note's own break test is met, and a dated horizon that passes is Broken.
+- **Placement (TH-5).** The Thesis Check opens the report, above the Step 0 document check and Company Context: status line, status table (changed verdicts first), then one block per note (Yi's words, verdict, for, against, since the last check, next test). Written last, rendered first. Added to the single-home exceptions.
+- **Between prints (TH-6, TH-7).** The earnings run does the full check. The filing pass opens F-8 with a check of the notes the filing bears on, and a changed verdict also gets an F-8 row. Conference / investor-day transcripts, 8-Ks and other primary documents: "thesis check on [company]" writes `<TICKER>_<YYYY-MM-DD>_Thesis_Check.html`. The previous verdict is read back from the newest report, addendum or check file.
+- **Wiring.** `SKILL.md`: description triggers ("add my notes to [company]", "thesis check on [company]"), Pre-Revenue Mode note, Step 0a item 9 and Step 0 report bullet, a "Thesis Check" section before Step 1, Output Format, an Optional modules table, a Pass modules row, routing step 7, output order, single-home exceptions, Filing Pass paragraph, Notes. `modules/filing-check.md`: ownership-map row, F-8 opening, addendum order. `modules/prerev.md` D-0: the Thesis Check opens both report orders.
+- **Not changed:** the Conference transcript study guides scheduled task does not run thesis checks; conference transcripts are checked on request ("thesis check on [company]") until Yi decides otherwise.
+- Files: `modules/thesis.md` (new), `SKILL.md`, `modules/filing-check.md`, `modules/prerev.md`, `CHANGELOG.md`.
+
+## 2026-12-09 — lululemon and Birkenstock modules (`modules/lulu.md`, `modules/birk.md`)
+
+Per Yi: create earnings-analysis modules for Lululemon and Birkenstock. No priorities were dictated for either, so the pillars below were proposed by Claude and are pending Yi's pruning review.
+
+- **lululemon (`lulu.md`, LULU0–LULU11 + Document Set, Filing Watch, Appendix).** Built the day after the Q3 2026 print (Dec 8, 2026: revenue −9%, Americas comps −19%, footwear exit announced, the new CEO's first call).
+  - Pillars: LULU1 regional scoreboard in the 3d slot (segment income and corporate expense from the 10-Q; revenue minus comp = growth bought with stores) · LULU2 Americas bottoming ladder A0–A4 (two-year stacks, markdowns, e-commerce vs stores, Canada as a control) · LULU3 the CEO's dated plan on a ladder with a slip log (footwear exit, SKU cuts spring 2027, 30-week concepts winter 2027, 70 / 60 / ≤50-week development cycle) · LULU4 China Mainland PRODUCTIVE / STORE-LED / SLOWING on constant-dollar comps · LULU5 Rest of World EARNING / EXPANDING ONLY / RETRENCHING · LULU6 cost reset (gross-margin bridge ex refunds, corporate expense, inventory units, refund ledger) · LULU7 capital and governance (buybacks vs FCF, Wilson settlement, Elliott).
+  - Complements: LULU8 claim ledger vs Nike, Athleta, Amer, On, Abercrombie, Anta / Li Ning, with Alo / Vuori only as labelled third-party data; LULU9 refund-stripped guide, guide-cut decomposition and a 2027 reset tracker; LULU10 3j prompts; LULU11 replaces core Step 4.
+  - Rules: IEEPA refunds (≈$220M received in Q2–Q3 2026, ≈$10M left), proxy-contest costs and footwear-exit charges are one-time and stripped before grading. "IOMA (GAAP, ex one-time)" is the default and is read as a **decremental margin** while revenue falls (Q3 2026 ≈115% ex-refund); IOMA (Adj) beside it once the company's new adjusted figures exist. ROIC on TTM with a lease-adjusted memo row. The 10-Q is required for segment income (usually filed with the release).
+- **Birkenstock (`birk.md`, BIRK0–BIRK11 + Document Set, Filing Watch, Appendix).** Seeded from Q3 FY26 (to Jun 30, 2026); the first run is Q4 FY26 on Dec 10, 2026, with the FY27 guide.
+  - Pillars: BIRK1 segment × channel scoreboard (segment adjusted EBITDA is annual, from the 20-F) · BIRK2 growth vs capacity — tests the "supply, not demand" claim against units vs ASP, inventory build and the plant ramp; SUPPLY-CONSTRAINED / BALANCED / DEMAND-LIMITED · BIRK3 brand heat EARNED / ALLOCATED / SOFTENING · BIRK4 DTC and owned retail · BIRK5 closed-toe and APAC broadening, distributor conversions stripped · BIRK6 margin quality — price recovery against FX and tariffs · BIRK7 leverage, buybacks from L Catterton, overhang.
+  - Complements: BIRK8 claim ledger vs Deckers (`deck.md`; quarters line up one-for-one), Crocs and the channel partners (`dks.md`, Journeys, Zalando, JD); BIRK9 three-year plan tracker (FY26–FY28: 13–15% cc, 30%+ adjusted EBITDA margin, EPS ≈200 bps above revenue); BIRK10 3j prompts; BIRK11 replaces core Step 4.
+  - Rules: FX and ongoing tariffs are recurring costs for a euro-cost, dollar-revenue manufacturer and are never stripped; management's "ex FX and tariffs" margins are recorded, never graded. An IEEPA refund, if booked, is one-time. IFRS 16 puts rent below EBITDA, so the default is "IOMA (Adj EBIT, derived)" = adjusted EBITDA − D&A, with IOMA (Adj EBITDA) beside it. ROIC adds a memo row ex the 2021 buyout's goodwill and brand intangible. Burry's ROIC treats IFRS 16 store leases as operating leases. No 10-Q: the annual blocks and the filing pass use the 20-F.
+- **Reference Anchors** for both were seeded from web copies of the EDGAR documents plus third-party call renderings; [Call-3P] and [3P] items are marked for re-verification on the first full run.
+- **Also:** `SKILL.md` — Birkenstock row (between Aurora and Broadcom) and lululemon row (between Kodiak AI and Marvell) in the company table; LULU8a and BIRK8a added to the Step 0a peer-document examples; both added to the Filing Pass list of modules with a Filing Watch block. `modules/deck.md` DECK7a — the Birkenstock row now points to `birk.md` and notes the quarter alignment.
+- **Open item for Yi (pre-existing, found while registering):** the company table routes Oscar Health to `modules/oscr.md`, but that file is not in the skill folder.
+- Files: `modules/lulu.md` (new), `modules/birk.md` (new), `SKILL.md`, `modules/deck.md`, `CHANGELOG.md`.
+
+## 2026-12-08 — Tesla module (`modules/tsla.md`, TSLA0–TSLA12 + Filing Watch + Appendix)
+
+Per Yi: write an earnings-analysis module for Tesla. No priorities were dictated, so the pillars below were proposed by Claude and are pending Yi's pruning review.
+
+- **Organizing idea: core vs bets.** Vehicles, energy and services are graded ex one-time items; FSD, Robotaxi / Cybercab, Optimus, SI compute, AI silicon and Terafab are graded on stage ladders and dated targets; TSLA7 asks whether the core's gross profit is funding the bets from operating cash flow.
+- **Eight proposed pillars.** TSLA1 vehicle engine in the core 3d slot (per-unit economics, region, own-fleet additions, HEALTHY / HOLDING / ERODING on automotive gross margin ex credits ex one-time) · TSLA2 energy storage (ex-refund margin, RPO vs capacity, Megafactory ladder, SpaceX share; EXPANDING / HOLDING / COMPRESSING) · TSLA3 FSD monetization (paid users on the CEO-award definition, deferred-revenue roll-forward, approvals ladder G0–G4) · TSLA4 Robotaxi market ladder R0–R5 and Cybercab ladder C0–C5; the Waymo comparison is cited from Yi's Robotaxi Rollout Tracker, never rebuilt · TSLA5 Optimus ladder O0–O6 · TSLA6 SI compute, AI5 / AI6 and Terafab ladder F0–F6 with semiconductor and memory cross-reads · TSLA7 funding test (operating-income bridge, core gross profit vs opex and capex, FCF quality; SELF-FUNDED / STRETCHED / BORROWING) · TSLA8 SpaceX related-party ledger, merger special committee, CEO-award operational milestone scoreboard with the 10-Q "probable" assessments.
+- **Complements (pending pruning):** TSLA9 claim classification (formal guidance / dated target / aspiration), timeline slip log and claim ledger with eight standing claims seeded from Q3-26; peers BYD, Alphabet (tracker verdict), Panasonic and LGES as cell-supplier evidence; TSLA10 capex guide path and outlook wording log; TSLA11 3j prompts; TSLA12 replaces core Step 4.
+- **Rules (Definitions).** Tariff-refund rule: IEEPA refunds in cost of revenue and refunds owed to energy customers are one-time items, stripped before any margin is graded (Q3-26 net ≈+$447M against $718M of operating income). Warranty rule: roll-forward "pre-existing" changes recur; called-out program adjustments with an amount are one-time. Non-GAAP excludes SBC, digital-asset and SpaceX marks but still includes the refunds. Own-fleet vehicles are not deliveries.
+- **Conventions (Appendix).** "IOMA (GAAP, ex one-time)" default (no adjusted operating income) with an Adj EBITDA variant; n/m while YoY revenue change is under ≈2%, leading with the TSLA7 bridge. ROIC: refunds and quantified warranty items removed; digital assets and the SpaceX stake excluded from invested capital; "ex construction in progress" and "ex regulatory credits" rows. Burry's ROIC: marks removed from OE; cyclical adjustment computed on automotive gross margin, not consolidated operating margin; dilution pace on broad equity comp with the CEO awards as a separate 3g-3 memo line. Trend-chart additions and a KPI grid (deliveries, inventory days, GWh, FSD paid users).
+- **Document set.** The Quarterly Update (8-K Ex. 99.1) satisfies the shareholder-letter rule; the EDGAR copy is text-extractable. The 10-Q is required for TSLA1–TSLA3 and TSLA8 ("pending 10-Q" otherwise; core stop rule unchanged).
+- **Reference Anchors** seeded from the EDGAR copies of the Q3 2026 Update and 10-Q, plus third-party renderings of the Oct 21 call and reports of the Dec 3 annual meeting; [Call], [AGM] and [3P] items are marked for re-verification on the first full run.
+- **Interpretations for Yi to confirm:** the automotive-level cyclical adjustment in Burry's ROIC; keeping the CEO awards out of the dilution pace; treating digital assets and the SpaceX stake as non-operating in 3c-2 invested capital.
+- **Also:** `SKILL.md` — Tesla row in the company table (between Synopsys and TSMC); `tsla.md` TSLA9a added to the Step 0a peer-document examples; the Filing Pass list of modules with a Filing Watch block now includes `att.md` (missed in the Dec 7 rewrite) and `tsla.md`. `modules/spcx.md` SX8 — the Tesla row now refers to the special committees and cross-checks with `tsla.md` TSLA8.
+- Files: `modules/tsla.md` (new), `SKILL.md`, `modules/spcx.md`, `CHANGELOG.md`.
+
+## 2026-12-07 — AT&T module rewritten for the 2026 segment structure (`modules/att.md`)
+
+Per Yi, after the Q3 2026 run flagged the module as stale: rewrite the AT&T module to reflect AT&T's new reporting.
+
+- **Why.** From 1Q26 AT&T reports Advanced Connectivity (with Consumer and Business supplemental splits), Legacy (copper, direct costs only) and Latin America (Mexico, held for sale from 30 Sep 2026). Mobility / Consumer Wireline / Business Wireline are gone, and the Mobility supplemental ended with 3Q26. Four Reference Anchors were stale: the ~30M fiber passings target, the >40% Mobility EBITDA service-margin threshold, 3–4% Mobility service growth, and the Business Wireline decline.
+- **New structure (A1–A11, plus Definitions, Reference Anchors, Filing Watch and Appendix):**
+  - A1 AC scoreboard in the 3d slot, with the D&A share of ΔAC operating income (copper-era depreciation run-off test), AC segment IOMA and pace against the 2026 AC floors.
+  - A2 wireless rows on telecom T1–T3. The EBITDA service margin switches to an AC Consumer proxy from 4Q26.
+  - A3 fiber and Internet Air rows on T6–T7: locations reached split into Owned & Operated vs Fiber Ventures, a revenue-per-connection check, and a VOLUME + PRICE / VOLUME ONLY / MIX-DILUTED / SLOWING verdict (falling ARPU counts as volume only unless mix is proven).
+  - A4 Business inside AC, with a derived Business Wireline continuity proxy through FY2027.
+  - A5 (new) Legacy run-off: cost-out ratio, wire-center decommissioning ladder against the end-2027 target, approvals, copper monetization. Verdict AHEAD / ON PACE / LAGGING / AT RISK.
+  - A6 leverage, FCF and capital returns on core 3f / 3g: subsidiary preferreds as a debt-like memo, buybacks against FCF after dividends, receivable sales, and an asset-proceeds ledger.
+  - A7 (new) portfolio, spectrum and network ledger: EchoStar spectrum in-service timing, Lumen fiber and the GIP / CPP fiber JV, Mexico sale, satellite JV.
+  - A8 competitive table against same-quarter Verizon and T-Mobile primary docs, with comparability rules. It replaces the old "use your knowledge" line, which conflicted with Source Discipline.
+  - A9 FY and multi-year guidance annotations: implied remaining-quarter maths, "upper portion" reading rule, AC forward-IOMA proxy, raise-reason attribution check.
+  - A10 AT&T prompts for the core 3j sweep.
+  - A11 bottom line with five pillars and a standing synthesis question. It replaces core Step 4 and telecom T9.
+- **Conventions (Appendix).**
+  - IOMA (Adj OI) default, with IOMA (Adj EBITDA) always beside it; lead with EBITDA when D&A run-off exceeds ~25% of ΔAC operating income.
+  - ROIC: an "ex-spectrum not yet in service" row and an "ex-employee separation" memo row (separation stays in as recurring under the core test).
+  - Burry's ROIC: subsidiary preferreds in Total Capital; forensic amortization triggered by the 3–7 vs 3–5 year contract-cost period change.
+  - Added trend charts; durable named franchises.
+- **Reference Anchors** reseeded from the Q3 2026 primary documents (release, schedules, trending schedule, 10-Q, transcript).
+- **Also:** `telecom.md` bottom-line references updated from `att.md` A8 to A11. `SKILL.md`: the AT&T routing row now describes the module, and `att.md` A8 is added to the Step 0a peer-document examples.
+- **Open item for Yi:** the dilution pace of 0.5% proposed in the Q3 run is not yet installed in `dilution-register.md` (VZ 0.25% and TMUS ≈0.6% also proposed).
+- Files: `modules/att.md` (rewritten), `modules/telecom.md`, `SKILL.md`, `CHANGELOG.md`.
+
+## 2026-12-04 — Burry's ROIC (core 3c-2b)
 
 Per Yi: add Michael Burry's "Fully Adjusted ROIC" (from his Cassandra Unchained Substack) to the ROIC calc, labelled Burry's ROIC.
 
