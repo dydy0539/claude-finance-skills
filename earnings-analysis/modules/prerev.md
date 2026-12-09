@@ -110,7 +110,7 @@ Company Context → **D-1 Scorecard** → **Trend charts** (D-7 grid, in the 2b 
 
 **Transitional mode:** Company Context → D-1 Scorecard → Trend charts → 3a → 3b → 3c (IOMA, Adj EBITDA basis) → 3d if segments exist → D-2 → D-10 → 3e → 3h → 3j → D-13 Bottom Line → D-11 Valuation Frame → Condensed Source Appendix.
 
-The pillar sections lead because they are the analysis; the financial statements support them. These orders override the core "Output order" for pre-revenue and transitional reports only.
+The pillar sections lead because they are the analysis; the financial statements support them. These orders override the core "Output order" for pre-revenue and transitional reports only. In both orders, when Yi's thesis notes are on file, the Thesis Check (`thesis.md` TH-5) opens the report.
 
 ---
 

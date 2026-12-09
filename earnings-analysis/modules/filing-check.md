@@ -26,6 +26,7 @@ The single-home rule (core SKILL.md, Step 5) applies across the earnings report 
 | Annual-only items (10-K) | **F-7** | — |
 | Management incentives from the proxy statement — pay mix, bonus criteria, equity conditions | **F-9** (its own annual pass) | earnings reports quote the incentive card, never rebuild it |
 | What changes in the earnings report's signals and pillar verdicts | **F-8** | — |
+| Thesis check of Yi's notes (only when `<TICKER>_Thesis.md` is on file) | **`thesis.md` TH-6b**, rendered at the top of F-8 | a verdict that changes also gets an F-8 table row |
 
 ---
 
@@ -160,11 +161,13 @@ Run F-1 to F-6, then add:
 
 The verdict of the pass. One table, then one sentence.
 
+**Thesis check first.** When Yi's thesis notes are on file (`<TICKER>_Thesis.md` in the company folder), F-8 opens with a thesis check per `thesis.md` TH-6b: the TH-5 layout, re-grading only the notes this filing bears on, while the others carry their previous verdict (TH-7) marked "(no new evidence)". A verdict that changes also gets a row in the table below. The pass reads the thesis file and never writes to it.
+
 | Earnings-report signal or module pillar | Before | After the filing | Evidence (section) |
 |---|---|---|---|
 
 - List only signals, pillar verdicts, watch items or valuation inputs that the filing **moves**. An unchanged signal is not listed.
-- If nothing moves: "Filing consistent with the earnings report — no signal changes." That sentence, the F-2 refresh and any F-6 rows are the whole addendum.
+- If nothing moves: "Filing consistent with the earnings report — no signal changes." That sentence, the F-2 refresh, any F-6 rows and the thesis check (when Yi's notes are on file) are the whole addendum.
 - Do not re-score the quarter. The earnings report's bottom line stands unless a row here changes it, in which case say which sentence of the bottom line no longer holds.
 
 ---
@@ -255,7 +258,7 @@ Metric added, dropped or re-weighted; target set below the prior year's actual; 
 
 ## Output
 
-- **Deliverable:** a short self-contained HTML addendum in the company folder, built the same way as the earnings report: `<TICKER>_<PERIOD>_Filing_Addendum.html`. Order: timing line → F-8 → F-1 → F-2 → F-6 → F-3 → F-4 → F-5 → (F-7 for annual filings). The verdict leads.
+- **Deliverable:** a short self-contained HTML addendum in the company folder, built the same way as the earnings report: `<TICKER>_<PERIOD>_Filing_Addendum.html`. Order: timing line → F-8 (opening with the thesis check when Yi's notes are on file) → F-1 → F-2 → F-6 → F-3 → F-4 → F-5 → (F-7 for annual filings). The verdict leads.
 - **The earnings report is not rewritten.** The addendum is a separate file that cites the report's section IDs.
 - **Nothing material:** still write the addendum, but it is the one-line F-8 result plus the F-2 refresh.
 - **Length:** proportional to what changed. No section is padded to look complete.

@@ -178,7 +178,7 @@ Standing ledger, updated every quarter:
 | Item | Structure / terms | Status this quarter | Economic / governance exposure |
 |---|---|---|---|
 | Cursor acquisition (terms in Reference Anchors) | | | |
-| Tesla-relationship speculation (merger/partnership rumblings) | | | |
+| Tesla relationship — special committees on a possible combination (formed Oct 2026), Megapack purchases, Terafab cost split; cross-check figures with `tsla.md` TSLA8 | | | |
 | Musk-entity transactions & history (xAI/X merger terms; any new intercompany deals) | | | |
 | Control structure, key-person exposure, Musk attention allocation, compensation | | | |
 

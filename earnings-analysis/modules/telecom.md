@@ -2,7 +2,7 @@
 
 Append these sections after the core earnings analysis Bottom Line when analyzing any telecom **service provider** (operators). Do not load it for network-equipment vendors (e.g. Nokia → `nokia.md`, Ericsson) — their customers are the operators these KPIs describe. This module owns the **generic telecom KPI definitions and reads**; a company module loaded on top of it (e.g. `att.md`) adds only company-specific rows, targets, and reads and refers back here by section ID.
 
-**Single-home rule:** where a telecom metric duplicates a core table (capex, FCF, dividends in core 3g; debt in core 3f), the core section renders the table with the extra rows named below and the telecom section carries only the industry reads. If the company module defines its own bottom line (e.g. `att.md` A8), that bottom line replaces both core Step 4 and T9 — a report never carries two.
+**Single-home rule:** where a telecom metric duplicates a core table (capex, FCF, dividends in core 3g; debt in core 3f), the core section renders the table with the extra rows named below and the telecom section carries only the industry reads. If the company module defines its own bottom line (e.g. `att.md` A11), that bottom line replaces both core Step 4 and T9 — a report never carries two.
 
 ---
 
@@ -87,7 +87,7 @@ Core 3g renders OCF, capex, FCF, FCF margin, and dividends paid; add a row for t
 
 ## T9. Telecom Bottom Line (replaces core Step 4 when no company module defines its own)
 
-A verdict table plus a one-sentence close naming the single biggest risk to the telecom thesis heading into next quarter. Not rendered when a company module's bottom line (e.g. `att.md` A8) is loaded.
+A verdict table plus a one-sentence close naming the single biggest risk to the telecom thesis heading into next quarter. Not rendered when a company module's bottom line (e.g. `att.md` A11) is loaded.
 
 | Question | Verdict | Evidence (one line) | Ref |
 |---|---|---|---|

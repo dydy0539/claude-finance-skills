@@ -302,7 +302,7 @@ Applies the claim-check skill's method. Management's explanations are hypotheses
 | **On Holding** | Closest HOKA peer | Required | Calendar quarters; reports ≈2–3 weeks after Deckers | Growth by channel and region, gross margin, promotion stance |
 | **Academy Sports + Outdoors, JD Sports (North America)** | Channel partners | Optional | Per `dks.md` DKS7a | Promotion, athletic footwear commentary, HOKA rollout |
 | **Nike, adidas, ASICS, Amer Sports (Salomon)** | Athletic peers | Optional | Nike's quarter ends one month later; others calendar | Running category, US promotion, wholesale vs DTC |
-| **Birkenstock, Crocs** | UGG-adjacent casual footwear | Optional | Birkenstock fiscal year ends Sep 30; Crocs calendar | Seasonal demand timing, DTC vs wholesale, weather |
+| **Birkenstock** (has its own module, `birk.md`), **Crocs** | UGG-adjacent casual footwear | Optional | Birkenstock fiscal year ends Sep 30, so its quarters line up one-for-one with Deckers' (BIRK Q4 Jul–Sep = DECK FQ2); Crocs calendar | Seasonal demand timing, DTC vs wholesale, weather |
 | Circana and other trackers; weather data | Category, share, price bands | Optional | Varies | **[3P] — label every use** |
 
 Fetch each peer's own release or use what Yi supplies. At Deckers' print most same-quarter peer prints are not out: run with the latest available, label each cell **"stale — [period]"**, mark verdicts provisional, and offer a refresh once DICK'S and On report. Compare directions and changes, never levels. Missing peer documents do not trigger the core stop rule.
